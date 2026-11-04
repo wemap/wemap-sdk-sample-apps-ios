@@ -6,6 +6,7 @@
 //  Copyright © 2023 Wemap SAS. All rights reserved.
 //
 
+import CoreLocation
 import UIKit
 import WemapCoreSDK
 import WemapMapSDK
@@ -19,12 +20,22 @@ import WemapMapWidgetsSDK
  user's position, resolving the level of a point picked on the map, computing, drawing and framing. What is
  left for a screen is the three buttons below, and handing the previewed itinerary to the navigation manager.
 
- It is the one UIKit sample of the itinerary form; the levels rail it shows is the one every map sample
- gets from `MapViewController`.
+ It is the one UIKit sample of the itinerary form and of the points-of-interest sheet, sorted by the route
+ from the simulated user — the one sample where that sorting has a user to follow. The levels rail it shows is
+ the one every map sample gets from `MapViewController`.
  */
 final class ItineraryPlannerViewController: MapViewController {
 
     typealias Delay = UIConstants.Delay
+
+    /**
+     Roughly the collapsed points-of-interest sheet's height above the safe area, until the sheet is up and
+     `liftAboveCollapsedSheet()` measures it.
+     */
+    private static let collapsedSheetHeight: CGFloat = 64
+
+    /** How far from the user's position a previewed itinerary may start and still be navigated. */
+    private static let navigableOriginDistance: CLLocationDistance = 10
 
     @IBOutlet var planItineraryButton: UIButton!
     @IBOutlet var startNavigationButton: UIButton!
@@ -40,6 +51,14 @@ final class ItineraryPlannerViewController: MapViewController {
     }
 
     private var itineraryForm: ItineraryFormController?
+
+    /** The POI sheet, untyped because it is iOS 16.4 and this sample runs on 15 — `pointOfInterestList` is typed. */
+    private var pointOfInterestListStorage: AnyObject?
+
+    @available(iOS 16.4, *)
+    private var pointOfInterestList: PointOfInterestListController? {
+        pointOfInterestListStorage as? PointOfInterestListController
+    }
 
     /**
      The itinerary the form last drew — what `Start navigation` navigates along, so that the navigation
@@ -59,6 +78,100 @@ final class ItineraryPlannerViewController: MapViewController {
         updateUI()
         observeManagers()
         printSearchRuleNames()
+        installPointOfInterestList()
+    }
+
+    // The sheet is presented, so it needs a window and outlives the screen if left up: attached on appearing, or
+    // once the map has loaded if that comes later, and detached before leaving.
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        attachPointOfInterestListIfNeeded()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        guard #available(iOS 16.4, *) else {
+            return
+        }
+        // A swipe back can be given up halfway, and detaching at its start would close the sheet and open it again.
+        guard let transitionCoordinator, transitionCoordinator.isInteractive else {
+            pointOfInterestList?.detach()
+            return
+        }
+        transitionCoordinator.notifyWhenInteractionChanges { [weak self] context in
+            if !context.isCancelled {
+                self?.pointOfInterestList?.detach()
+            }
+        }
+    }
+
+    override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: size, with: coordinator)
+        coordinator.animate(alongsideTransition: nil) { [weak self] _ in
+            self?.liftAboveCollapsedSheet()
+        }
+    }
+
+    /** After `super.lateInit()`, which sets the simulator the route sort follows once a navigation starts. */
+    private func installPointOfInterestList() {
+        guard #available(iOS 16.4, *) else {
+            return
+        }
+        let list = PointOfInterestListController(mapView: map, sorting: .graphDistance) { [weak self] poi in
+            self?.planItinerary(to: poi)
+        }
+        pointOfInterestListStorage = list
+        additionalSafeAreaInsets.bottom = Self.collapsedSheetHeight // the buttons sit on that edge
+        attachPointOfInterestListIfNeeded()
+    }
+
+    private func attachPointOfInterestListIfNeeded() {
+        guard #available(iOS 16.4, *), let pointOfInterestList,
+              pointOfInterestList.presentingViewController == nil, view.window != nil else {
+            return
+        }
+        pointOfInterestList.attach(to: self)
+        pointOfInterestList.transitionCoordinator?.animate(alongsideTransition: nil) { [weak self] _ in
+            self?.liftAboveCollapsedSheet()
+        }
+    }
+
+    /**
+     Keeps the buttons on the bottom edge clear of the collapsed sheet, measured rather than assumed: an iPad's
+     sheet floats above the edge, and iOS 26 insets a phone's, so no one height fits. Only while it is collapsed —
+     an open sheet covers the buttons by design, and following it would move them with every drag.
+     */
+    private func liftAboveCollapsedSheet() {
+        guard #available(iOS 16.4, *), let pointOfInterestList, pointOfInterestList.detent == .collapsed,
+              let sheet = pointOfInterestList.sheetPresentationController?.presentedView, sheet.window != nil else {
+            return
+        }
+        let sheetTop = sheet.convert(sheet.bounds, to: view).minY
+        let systemInset = view.safeAreaInsets.bottom - additionalSafeAreaInsets.bottom
+        additionalSafeAreaInsets.bottom = max(0, view.bounds.maxY - sheetTop - systemInset)
+    }
+
+    /**
+     A row picked in the sheet: the form's destination. With the form closed it opens the form towards that point
+     of interest, as a POI selected on the map does; open, it replaces the destination and keeps the origin.
+     */
+    private func planItinerary(to poi: PointOfInterest) {
+        guard !navigationManager.hasActiveNavigation else {
+            ToastHelper.showToast(
+                message: "Stop the navigation to plan a route to \(poi.name)", onView: view, hideDelay: Delay.long
+            )
+            return
+        }
+        let destination = ItineraryEndpoint(poi)
+        guard let itineraryForm else {
+            presentItineraryForm(destination: destination)
+            return
+        }
+        // On the controller rather than through `destination:`, which only seeds the form as it appears.
+        itineraryForm.setEndpoint(destination, for: .destination)
+        if #available(iOS 16.4, *) {
+            pointOfInterestList?.detent = .collapsed // uncovers the form showing the route to it
+        }
     }
 
     private func observeManagers() {
@@ -71,6 +184,15 @@ final class ItineraryPlannerViewController: MapViewController {
                     }
                     let message = "POI(s) selected with id(s) - \(update.selected.map(\.id))"
                     ToastHelper.showToast(message: message, onView: view, hideDelay: Delay.short)
+                }
+            },
+            // Whether the previewed itinerary starts at the user changes as the user moves.
+            Task { [weak self, coordinates = locationManager.coordinates] in
+                for await _ in coordinates {
+                    guard let self else {
+                        return
+                    }
+                    updateUI()
                 }
             }
         ]
@@ -88,7 +210,11 @@ final class ItineraryPlannerViewController: MapViewController {
     }
 
     @IBAction func planItineraryTouched() {
-        presentItineraryForm()
+        // The livemap way in: a user who already picked a POI is asking for directions *to it*, so the selection
+        // seeds the end instead of being asked for again.
+        presentItineraryForm(destination: pointOfInterestManager.getSelectedPOI().map {
+            ItineraryEndpoint($0)
+        })
     }
 
     @IBAction func startNavigationTouched() {
@@ -127,11 +253,8 @@ final class ItineraryPlannerViewController: MapViewController {
     }
 
     @IBAction func stopNavigation() {
-        let result = navigationManager.stopNavigation()
-        switch result {
-        case .success:
-            simulator?.reset()
-        case let .failure(error):
+        // Success needs nothing here: `.stopped` resets the simulator and updates the buttons.
+        if case let .failure(error) = navigationManager.stopNavigation() {
             ToastHelper.showToast(message: "Failed to stop navigation with error - \(error)", onView: view, hideDelay: Delay.long)
         }
     }
@@ -140,19 +263,21 @@ final class ItineraryPlannerViewController: MapViewController {
      The form is created per presentation rather than kept, because `detach()` is what erases the itinerary it
      drew — so a form that outlived its card would keep a line on the map that nothing owns.
      */
-    private func presentItineraryForm() {
+    private func presentItineraryForm(destination: ItineraryEndpoint?) {
 
         let form = ItineraryFormController(
             mapView: map,
-            // The livemap way in: a user who already picked a POI is asking for directions *to it*, so the
-            // selection seeds the end instead of being asked for again.
-            destination: pointOfInterestManager.getSelectedPOI().map {
-                ItineraryEndpoint(name: $0.name, coordinate: $0.coordinate)
-            },
+            destination: destination,
             itineraryOptions: globalItineraryOptions,
             onItineraries: { [weak self] itineraries in
-                self?.previewedItinerary = itineraries.first
-                self?.updateUI()
+                guard let self else {
+                    return
+                }
+                previewedItinerary = itineraries.first
+                updateUI()
+                if let reason = previewedItinerary.flatMap(whyNotNavigable) {
+                    ToastHelper.showToast(message: reason, onView: view, hideDelay: Delay.long)
+                }
             },
             onFailure: { [weak self] failure in
                 guard let self else {
@@ -184,6 +309,9 @@ final class ItineraryPlannerViewController: MapViewController {
         // controller constrains that.
         form.attach(to: self, in: map, alignment: .top)
         itineraryForm = form
+        if #available(iOS 16.4, *) {
+            pointOfInterestList?.detent = .collapsed // presented, so it covers the form
+        }
 
         updateUI()
     }
@@ -201,7 +329,8 @@ final class ItineraryPlannerViewController: MapViewController {
         )
         alert.addAction(UIAlertAction(title: "Retry", style: .default) { _ in retry() })
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        present(alert, animated: true)
+        // From the sheet when it is up: this screen is already presenting it, and presents one thing at a time.
+        (presentedViewController ?? self).present(alert, animated: true)
     }
 
     private func dismissItineraryForm() {
@@ -230,7 +359,30 @@ final class ItineraryPlannerViewController: MapViewController {
         // navigations the SDK ends by itself, arrival being the obvious one.
         let isNavigating = navigationManager.hasActiveNavigation
         planItineraryButton.isEnabled = itineraryForm == nil && !isNavigating
-        startNavigationButton.isEnabled = previewedItinerary != nil && !isNavigating
+        let isNavigable = previewedItinerary.map { whyNotNavigable($0) == nil } ?? false
+        startNavigationButton.isEnabled = isNavigable && !isNavigating
         stopNavigationButton.isEnabled = isNavigating
+    }
+
+    /**
+     Why the itinerary cannot be navigated from where the user is, or `nil` when it can.
+
+     A navigation follows the user, so it has to start where they are. One starting elsewhere puts them off
+     the route from its first fix — and when they stand at its destination, as swapping the ends of a route
+     from *My position* has them, the SDK announces the arrival the moment the navigation starts.
+
+     With no fix at all there is nothing to contradict: `SimulatorLocationSource` emits nothing until a
+     navigation gives it an itinerary, and then starts the user at that itinerary's start.
+     */
+    private func whyNotNavigable(_ itinerary: Itinerary) -> String? {
+        guard let userCoordinate = locationManager.lastCoordinate else {
+            return nil
+        }
+        // `nil` across levels, which is the other way a route can fail to start at the user.
+        guard let distance = itinerary.origin.distance(to: userCoordinate),
+              distance <= Self.navigableOriginDistance else {
+            return "This route does not start at your position - set the origin to My position to navigate it"
+        }
+        return nil
     }
 }

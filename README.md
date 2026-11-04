@@ -4,7 +4,7 @@
 
 ## Requirements
 
-* iOS 15.0 or newer
+* iOS 15.5 or newer
 * Xcode 26.0 or newer
 * Swift 6.2 or newer
 
@@ -40,14 +40,17 @@ and the [release notes](https://github.com/wemap/wemap-sdk-ios-distribution/rele
 ## Examples
 
 * Map
-  * Levels - Shows how to set custom indoor location provider and switch between levels
-  * Points of interests - Shows how to hide/show and select/unselect POIs
-  * Navigation - Shows how to start navigation to user-created annotation
+  * Levels - Switches indoor levels with the SDK's levels rail, and outlines a 100 m radius with a style layer
+  * Points of interest - Filters POIs by tag, hides and shows them, selects them, and lists them by distance or
+    travel time
+  * Navigation - Creates annotations by long press, then navigates from the user's position or between them
+  * Itinerary planner - Plans an itinerary with the map widgets' itinerary form, then navigates the previewed
+    route; a SwiftUI version picks both ends on the map
   * Map in SwiftUI - The map, its bindings and its events in one SwiftUI screen
-  * Custom credits - Shows how to override default credits action sheet and setup accessibility
+  * Custom credits - Overrides the credits action sheet, restyles the credits button, and sets up accessibility
 
 * Map+Positioning. Shows how to connect different Location Sources to `WemapMapSDK`.
 
-* Positioning. Shows how to work VPS Location source without `WemapMapSDK`. For example if you want to connect `WemapPositioningSDK/VPSARKit` to your own map.
+* Positioning. Shows how to work VPS Location source without `WemapMapSDK`. For example if you want to connect `WemapPositioningSDKVPSARKit` to your own map.
 
 * Positioning+AR. Shows how to connect different Location Sources to `WemapGeoARSDK`.

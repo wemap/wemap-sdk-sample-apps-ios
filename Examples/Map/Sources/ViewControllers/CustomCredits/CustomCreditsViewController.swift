@@ -62,9 +62,12 @@ final class CustomCreditsViewController: UIViewController {
         // already put a button of its own.
         mapView.compassViewPosition = .bottomRight
 
+        // A view left out of this list is unreachable by VoiceOver, so the map goes in whole: its compass,
+        // annotations and place and road labels, then the credits button, last of them. Listing the credits
+        // button here as well would have VoiceOver read it twice.
         view.accessibilityElements = [
             dummyButton,
-            mapView.attributionButton
+            mapView!
         ]
     }
 

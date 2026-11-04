@@ -32,8 +32,15 @@ struct MapSwiftUIScreen: View {
     @State private var selectedPOIs: Set<PointOfInterest> = []
     @State private var focusedBuilding: Building?
     @State private var navigationInfo: NavigationInfo?
-    @State private var camera = MapCameraState(center: .init(latitude: 43.6, longitude: 3.9), zoom: 15)
+    @State private var camera: MapCameraState
     @State private var toast: String?
+
+    init(session: MapSession) {
+        self.session = session
+        // A bound camera opens the map at its own value instead of the map's bounds, so it starts at the map's centre
+        // rather than at a place belonging to one map.
+        _camera = State(initialValue: MapCameraState(center: session.mapCenter, zoom: 15))
+    }
 
     /**
      The map runs edge to edge under the navigation bar, the way a `MapView` does on the UIKit samples — a
@@ -76,8 +83,8 @@ struct MapSwiftUIScreen: View {
                         camera.center.latitude, camera.center.longitude, camera.zoom))
                 .font(.caption.monospaced())
 
-            Button("Back to the entrance") {
-                camera = MapCameraState(center: .init(latitude: 43.6, longitude: 3.9), zoom: 18)
+            Button("Back to the map's centre") {
+                camera = MapCameraState(center: session.mapCenter, zoom: 18)
             }
 
             Button("Clear selection") {

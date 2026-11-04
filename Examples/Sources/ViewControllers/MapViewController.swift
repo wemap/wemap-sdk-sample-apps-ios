@@ -209,6 +209,10 @@ class MapViewController: UIViewController {
                 print(step.getNavigationInstructions())
             }
         case .stopped:
+            // Here rather than on a Stop button: the SDK also stops a navigation itself on arrival, and a
+            // simulator left running would keep replaying the old route. `.arrived` is no end on its own —
+            // with `stopsWhenArrivedAtDestination` off the navigation goes on.
+            (locationManager.locationSource as? SimulatorLocationSource)?.reset()
             infoLabel.isHidden = true
             ToastHelper.showToast(message: "Navigation stopped", onView: view, hideDelay: UIConstants.Delay.short)
             onNavigatingChange(false)

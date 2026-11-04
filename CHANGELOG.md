@@ -12,6 +12,42 @@ no link.
 
 ---
 
+## [2026.11.0](https://github.com/wemap/wemap-sdk-sample-apps-ios/releases/tag/2026.11.0)
+
+### Added
+
+* Sample(All): a *Report usage analytics* switch in every app's settings, reading `SessionConfig.isAnalyticsEnabled`
+  for the next map loaded
+
+### Changed
+
+* Sample(All): the apps that ran on iOS 15.0 need iOS 15.5, the SDKs' new minimum
+* Sample(Map): the SwiftUI itinerary planner lists the map's POIs in a sheet, and picking one opens the form
+  towards it
+* Sample(Map): the UIKit itinerary planner lists the map's POIs by route distance from the simulated user, and
+  picking one opens the form towards it
+
+### Fixed
+
+* Sample(Map): the SwiftUI itinerary planner and *Map in SwiftUI* opened over Montpellier whatever the map — the
+  planner now opens on the map's own bounds, and *Map in SwiftUI* at the map's centre
+* Sample(All): on a phone in dark mode, the title and buttons of a map screen's navigation bar were drawn white
+  over the light map — the apps keep a light appearance, as the map does
+* Sample(Map): VoiceOver on the *Custom credits* screen read only its two buttons — the map's annotations, labels
+  and compass are now reachable too
+* Sample(Map): on an iPad the UIKit itinerary planner's navigation buttons sat under the POIs sheet — they now stay
+  clear of it on any device
+* Sample(Map), Sample(Map+Positioning): after a navigation ended on arrival, the simulated user kept walking the
+  old route
+* Sample(Map): the UIKit itinerary planner offered *Start navigation* for a route not starting at the user, which
+  could announce the arrival at once
+
+### Dependencies
+
+* [WemapSDKs 1.0.0-beta.2](https://github.com/wemap/wemap-sdk-ios-distribution/releases/tag/1.0.0-beta.2), from
+  1.0.0-beta.1
+* [Map widgets 0.2.0](https://github.com/wemap/wemap-sdk-ios-widgets-distribution/releases/tag/0.2.0), from 0.1.0
+
 ## [2026.10.0](https://github.com/wemap/wemap-sdk-sample-apps-ios/releases/tag/2026.10.0)
 
 ### Added

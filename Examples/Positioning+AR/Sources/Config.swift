@@ -16,13 +16,17 @@ enum PreferencesKey: String {
          geoARVersion,
          navigationVisibilityDistance,
          // Core constants
-         pointsOfInterestLoadingTimeoutSeconds
+         pointsOfInterestLoadingTimeoutSeconds,
+         isAnalyticsEnabled
 }
 
 func makeSessionConfig() -> SessionConfig {
-    .init(pointsOfInterestLoadingTimeout: .seconds(UserDefaults.int(
-        forKey: .pointsOfInterestLoadingTimeoutSeconds, defaultValue: 10
-    )))
+    .init(
+        pointsOfInterestLoadingTimeout: .seconds(UserDefaults.int(
+            forKey: .pointsOfInterestLoadingTimeoutSeconds, defaultValue: 10
+        )),
+        isAnalyticsEnabled: UserDefaults.bool(forKey: .isAnalyticsEnabled, defaultValue: true)
+    )
 }
 
 func makeGeoARViewConfig() -> GeoARViewConfig {

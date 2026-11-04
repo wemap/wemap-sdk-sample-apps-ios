@@ -444,7 +444,7 @@ final class VPSViewController: UIViewController {
     }
 
     private func handleUserLocalization(_ update: UserLocalizationUpdate) {
-        guard !update.backgroundScan || vpsLocationSource.state.isDegraded else {
+        guard !update.isFromBackgroundScan || vpsLocationSource.state.isDegraded else {
             return
         }
         haptic?.notificationOccurred(.success)

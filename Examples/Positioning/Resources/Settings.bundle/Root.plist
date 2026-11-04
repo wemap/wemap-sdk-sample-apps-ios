@@ -64,7 +64,7 @@
 			<key>Title</key>
 			<string>Project user location on itinerary</string>
 			<key>Key</key>
-			<string>userLocationProjectionOnItineraryEnabled</string>
+			<string>isUserLocationProjectionOnItineraryEnabled</string>
 			<key>DefaultValue</key>
 			<true/>
 		</dict>
@@ -74,9 +74,27 @@
 			<key>Title</key>
 			<string>Project user location on indoor graph</string>
 			<key>Key</key>
-			<string>userLocationProjectionOnGraphEnabled</string>
+			<string>isUserLocationProjectionOnGraphEnabled</string>
 			<key>DefaultValue</key>
 			<false/>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Analytics</string>
+			<key>FooterText</key>
+			<string>Sends usage analytics to Wemap. Takes effect on the next map loaded.</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSToggleSwitchSpecifier</string>
+			<key>Title</key>
+			<string>Report usage analytics</string>
+			<key>Key</key>
+			<string>isAnalyticsEnabled</string>
+			<key>DefaultValue</key>
+			<true/>
 		</dict>
 	</array>
 </dict>

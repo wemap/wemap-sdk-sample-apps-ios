@@ -17,12 +17,13 @@ enum PreferencesKey: String {
          // App constants
          simulatorDeviationRange,
          // Core constants
-         itineraryRecalculationEnabled,
-         userLocationProjectionOnItineraryEnabled,
-         userLocationProjectionOnGraphEnabled,
+         isItineraryRecalculationEnabled,
+         isUserLocationProjectionOnItineraryEnabled,
+         isUserLocationProjectionOnGraphEnabled,
          pointsOfInterestLoadingTimeoutSeconds,
+         isAnalyticsEnabled,
          // Map constants
-         switchLevelsAutomaticallyOnUserMovements,
+         switchesLevelsAutomaticallyOnUserMovements,
          staleStateTimeout,
          // Global navigation options
          arrivedDistanceThreshold,
@@ -32,25 +33,26 @@ enum PreferencesKey: String {
 
 func makeSessionConfig() -> SessionConfig {
     .init(
-        itineraryRecalculationEnabled: UserDefaults.bool(
-            forKey: .itineraryRecalculationEnabled, defaultValue: true
+        isItineraryRecalculationEnabled: UserDefaults.bool(
+            forKey: .isItineraryRecalculationEnabled, defaultValue: true
         ),
-        userLocationProjectionOnItineraryEnabled: UserDefaults.bool(
-            forKey: .userLocationProjectionOnItineraryEnabled, defaultValue: true
+        isUserLocationProjectionOnItineraryEnabled: UserDefaults.bool(
+            forKey: .isUserLocationProjectionOnItineraryEnabled, defaultValue: true
         ),
-        userLocationProjectionOnGraphEnabled: UserDefaults.bool(
-            forKey: .userLocationProjectionOnGraphEnabled, defaultValue: false
+        isUserLocationProjectionOnGraphEnabled: UserDefaults.bool(
+            forKey: .isUserLocationProjectionOnGraphEnabled, defaultValue: false
         ),
         pointsOfInterestLoadingTimeout: .seconds(UserDefaults.int(
             forKey: .pointsOfInterestLoadingTimeoutSeconds, defaultValue: 10
-        ))
+        )),
+        isAnalyticsEnabled: UserDefaults.bool(forKey: .isAnalyticsEnabled, defaultValue: true)
     )
 }
 
 func makeMapViewConfig() -> MapViewConfig {
     .init(
-        switchLevelsAutomaticallyOnUserMovements: UserDefaults.bool(
-            forKey: .switchLevelsAutomaticallyOnUserMovements, defaultValue: true
+        switchesLevelsAutomaticallyOnUserMovements: UserDefaults.bool(
+            forKey: .switchesLevelsAutomaticallyOnUserMovements, defaultValue: true
         ),
         staleStateTimeout: .seconds(UserDefaults.int(forKey: .staleStateTimeout, defaultValue: 5))
     )

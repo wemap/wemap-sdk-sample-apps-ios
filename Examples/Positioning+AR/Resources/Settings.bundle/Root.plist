@@ -106,6 +106,24 @@
 			<key>AutocorrectionType</key>
 			<string>No</string>
 		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Analytics</string>
+			<key>FooterText</key>
+			<string>Sends usage analytics to Wemap. Takes effect on the next map loaded.</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSToggleSwitchSpecifier</string>
+			<key>Title</key>
+			<string>Report usage analytics</string>
+			<key>Key</key>
+			<string>isAnalyticsEnabled</string>
+			<key>DefaultValue</key>
+			<true/>
+		</dict>
 	</array>
 </dict>
 </plist>

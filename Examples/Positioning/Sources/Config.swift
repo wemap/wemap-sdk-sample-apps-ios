@@ -13,18 +13,20 @@ import WemapPositioningSDKVPSARKit
 enum PreferencesKey: String {
     case positioningVersion,
          // Core constants
-         userLocationProjectionOnItineraryEnabled,
-         userLocationProjectionOnGraphEnabled
+         isUserLocationProjectionOnItineraryEnabled,
+         isUserLocationProjectionOnGraphEnabled,
+         isAnalyticsEnabled
 }
 
 func makeSessionConfig() -> SessionConfig {
     .init(
-        userLocationProjectionOnItineraryEnabled: UserDefaults.bool(
-            forKey: .userLocationProjectionOnItineraryEnabled, defaultValue: true
+        isUserLocationProjectionOnItineraryEnabled: UserDefaults.bool(
+            forKey: .isUserLocationProjectionOnItineraryEnabled, defaultValue: true
         ),
-        userLocationProjectionOnGraphEnabled: UserDefaults.bool(
-            forKey: .userLocationProjectionOnGraphEnabled, defaultValue: false
-        )
+        isUserLocationProjectionOnGraphEnabled: UserDefaults.bool(
+            forKey: .isUserLocationProjectionOnGraphEnabled, defaultValue: false
+        ),
+        isAnalyticsEnabled: UserDefaults.bool(forKey: .isAnalyticsEnabled, defaultValue: true)
     )
 }
 

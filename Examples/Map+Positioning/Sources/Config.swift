@@ -20,23 +20,24 @@ enum PreferencesKey: String {
          mapLibreVersion,
          positioningVersion,
          // Core constants
-         itineraryRecalculationEnabled,
-         userLocationProjectionOnItineraryEnabled,
-         userLocationProjectionOnGraphEnabled,
+         isItineraryRecalculationEnabled,
+         isUserLocationProjectionOnItineraryEnabled,
+         isUserLocationProjectionOnGraphEnabled,
          pointsOfInterestLoadingTimeoutSeconds,
+         isAnalyticsEnabled,
          // Map constants
-         switchLevelsAutomaticallyOnUserMovements,
+         switchesLevelsAutomaticallyOnUserMovements,
          staleStateTimeout,
          // VPS constants
          accurateStateAccuracy,
          degradedStateAccuracy,
          attitudeAccuracy,
          cameraImageMaxSizeSmallerSide,
-         useJPGImageForVPS,
+         usesJPGImageForVPS,
          jpgImageCompressionQuality,
          // VPSController
          slowConnectionSeconds,
-         useGrayscaleImageForVPS,
+         usesGrayscaleImageForVPS,
          minInclinationAngle,
          backgroundScanMinInclinationAngle,
          backgroundScanTimeInterval,
@@ -65,25 +66,26 @@ enum AppConstants {
 
 func makeSessionConfig() -> SessionConfig {
     .init(
-        itineraryRecalculationEnabled: UserDefaults.bool(
-            forKey: .itineraryRecalculationEnabled, defaultValue: true
+        isItineraryRecalculationEnabled: UserDefaults.bool(
+            forKey: .isItineraryRecalculationEnabled, defaultValue: true
         ),
-        userLocationProjectionOnItineraryEnabled: UserDefaults.bool(
-            forKey: .userLocationProjectionOnItineraryEnabled, defaultValue: true
+        isUserLocationProjectionOnItineraryEnabled: UserDefaults.bool(
+            forKey: .isUserLocationProjectionOnItineraryEnabled, defaultValue: true
         ),
-        userLocationProjectionOnGraphEnabled: UserDefaults.bool(
-            forKey: .userLocationProjectionOnGraphEnabled, defaultValue: false
+        isUserLocationProjectionOnGraphEnabled: UserDefaults.bool(
+            forKey: .isUserLocationProjectionOnGraphEnabled, defaultValue: false
         ),
         pointsOfInterestLoadingTimeout: .seconds(UserDefaults.int(
             forKey: .pointsOfInterestLoadingTimeoutSeconds, defaultValue: 10
-        ))
+        )),
+        isAnalyticsEnabled: UserDefaults.bool(forKey: .isAnalyticsEnabled, defaultValue: true)
     )
 }
 
 func makeMapViewConfig() -> MapViewConfig {
     .init(
-        switchLevelsAutomaticallyOnUserMovements: UserDefaults.bool(
-            forKey: .switchLevelsAutomaticallyOnUserMovements, defaultValue: true
+        switchesLevelsAutomaticallyOnUserMovements: UserDefaults.bool(
+            forKey: .switchesLevelsAutomaticallyOnUserMovements, defaultValue: true
         ),
         staleStateTimeout: .seconds(UserDefaults.int(forKey: .staleStateTimeout, defaultValue: 5))
     )
@@ -106,9 +108,9 @@ func makeVPSConfig() -> VPSConfig {
             foregroundScanMinInclinationAngle: rawForegroundAngle == 65 ? nil : rawForegroundAngle,
             backgroundScanMinInclinationAngle: UserDefaults.double(forKey: .backgroundScanMinInclinationAngle, defaultValue: 75),
             slowConnectionTimeout: .seconds(UserDefaults.int(forKey: .slowConnectionSeconds, defaultValue: 5)),
-            useGrayscaleImageForVPS: UserDefaults.bool(forKey: .useGrayscaleImageForVPS, defaultValue: false),
+            usesGrayscaleImageForVPS: UserDefaults.bool(forKey: .usesGrayscaleImageForVPS, defaultValue: false),
             cameraImageMaxSizeSmallerSide: UserDefaults.double(forKey: .cameraImageMaxSizeSmallerSide, defaultValue: 720),
-            useJPGImageForVPS: UserDefaults.bool(forKey: .useJPGImageForVPS, defaultValue: true),
+            usesJPGImageForVPS: UserDefaults.bool(forKey: .usesJPGImageForVPS, defaultValue: true),
             jpgImageCompressionQuality: UserDefaults.int(forKey: .jpgImageCompressionQuality, defaultValue: 70)
         ),
         stateManager: .init(

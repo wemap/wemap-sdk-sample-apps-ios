@@ -92,14 +92,13 @@ final class POIsViewController: MapViewController {
     }
     
     @IBAction func applyFilter() {
-        if pointOfInterestManager.filterByTags(["53003", "53014"], matchMode: .and) {
-            applyFilterButton.isEnabled = false
-            removeFiltersButton.isEnabled = true
-        }
+        pointOfInterestManager.tagFilter = .all(of: ["53003", "53014"])
+        applyFilterButton.isEnabled = false
+        removeFiltersButton.isEnabled = true
     }
     
     @IBAction func removeFilters() {
-        _ = pointOfInterestManager.removeFilters()
+        pointOfInterestManager.tagFilter = nil
         applyFilterButton.isEnabled = true
         removeFiltersButton.isEnabled = false
     }

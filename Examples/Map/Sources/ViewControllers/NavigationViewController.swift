@@ -134,7 +134,6 @@ final class NavigationViewController: MapViewController {
         let result = navigationManager.stopNavigation()
         switch result {
         case .success:
-            simulator?.reset()
             stopNavigationButton.isEnabled = false
             updateUI()
         case let .failure(error):
