@@ -6,7 +6,6 @@
 //  Copyright © 2026 Wemap SAS. All rights reserved.
 //
 
-import MapLibre
 import SwiftUI
 import WemapCoreSDK
 import WemapMapSDK
@@ -27,19 +26,20 @@ struct MapSwiftUIScreen: View {
     /** A handle, not view state — declared in the same view as the `Map` so it dies with it */
     @State private var map: MapView?
 
-    @State private var trackingMode: MLNUserTrackingMode = .none
     @State private var activeLevel: Level?
     @State private var selectedPOIs: Set<PointOfInterest> = []
     @State private var focusedBuilding: Building?
     @State private var navigationInfo: NavigationInfo?
-    @State private var camera: MapCameraState
+    @State private var position: MapCameraPosition = .automatic
+    /** Where the map is, which the position never says: it holds what the map should do */
+    @State private var camera: MapCameraState?
     @State private var toast: String?
 
-    init(session: MapSession) {
-        self.session = session
-        // A bound camera opens the map at its own value instead of the map's bounds, so it starts at the map's centre
-        // rather than at a place belonging to one map.
-        _camera = State(initialValue: MapCameraState(center: session.mapCenter, zoom: 15))
+    private var isFollowingUser: Bool {
+        if case .followUser = position {
+            return true
+        }
+        return false
     }
 
     /**
@@ -54,20 +54,22 @@ struct MapSwiftUIScreen: View {
                 .onLoaded { map = $0 }
                 .onFailed { toast = "Failed to load the map — \($0.localizedDescription)" }
                 .onTouch { point in print("Touched the map at \(point)") }
-                .onProxyUpdate { proxy in print("Camera settled at \(proxy.camera.center)") }
+                .onCameraChange { camera = $0 }
                 .focusedBuilding($focusedBuilding)
                 .navigationInfo($navigationInfo)
-                .userTrackingMode($trackingMode)
                 .selectedPOIs($selectedPOIs)
-                .camera($camera)
+                .cameraPosition($position)
                 .activeLevel($activeLevel)
                 .ignoresSafeArea(edges: .top)
 
-            // Reads and writes the same state, so it stays correct when the SDK drops tracking because the user panned
+            // Reads and writes the same state, so it stays correct when the map stops following because the user panned:
+            // the position becomes `.idle`, and tapping again follows again
             Button {
-                trackingMode = trackingMode.isFollowing ? .none : .followWithHeading
+                withAnimation {
+                    position = isFollowingUser ? .idle : .followUser(bearing: .heading)
+                }
             } label: {
-                Image(systemName: trackingMode.isFollowing ? "location.fill" : "location")
+                Image(systemName: isFollowingUser ? "location.fill" : "location")
             }
 
             if let building = focusedBuilding, let activeLevel {
@@ -79,12 +81,16 @@ struct MapSwiftUIScreen: View {
                 Text("\(Int(navigationInfo.remainingDistance)) m left")
             }
 
-            Text(String(format: "Camera: %.4f, %.4f @ z%.1f",
-                        camera.center.latitude, camera.center.longitude, camera.zoom))
-                .font(.caption.monospaced())
+            if let camera {
+                Text(String(format: "Camera: %.4f, %.4f @ z%.1f",
+                            camera.center.latitude, camera.center.longitude, camera.zoom))
+                    .font(.caption.monospaced())
+            }
 
             Button("Back to the map's centre") {
-                camera = MapCameraState(center: session.mapCenter, zoom: 18)
+                withAnimation {
+                    position = .camera(MapCameraState(center: session.mapCenter, zoom: 18))
+                }
             }
 
             Button("Clear selection") {

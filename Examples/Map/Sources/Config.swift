@@ -7,18 +7,18 @@
 //
 
 import Foundation
+import MapLibre
 import WemapCoreSDK
 import WemapMapSDK
+import WemapMapWidgetsSDK
 
 enum PreferencesKey: String {
     /** versions */
-    case mapVersion,
-         mapLibreVersion,
+    case mapLibreVersion,
+         widgetsVersion,
          // App constants
          simulatorDeviationRange,
          // Core constants
-         isItineraryRecalculationEnabled,
-         isUserLocationProjectionOnItineraryEnabled,
          isUserLocationProjectionOnGraphEnabled,
          pointsOfInterestLoadingTimeoutSeconds,
          isAnalyticsEnabled,
@@ -27,21 +27,17 @@ enum PreferencesKey: String {
          staleStateTimeout,
          // Global navigation options
          arrivedDistanceThreshold,
+         isUserLocationProjectionOnItineraryEnabled,
+         isItineraryRecalculationEnabled,
          userPositionThreshold,
+         outdoorOffRouteDistance,
          navigationRecalculationTimeInterval
 }
 
 func makeSessionConfig() -> SessionConfig {
     .init(
-        isItineraryRecalculationEnabled: UserDefaults.bool(
-            forKey: .isItineraryRecalculationEnabled, defaultValue: true
-        ),
-        isUserLocationProjectionOnItineraryEnabled: UserDefaults.bool(
-            forKey: .isUserLocationProjectionOnItineraryEnabled, defaultValue: true
-        ),
-        isUserLocationProjectionOnGraphEnabled: UserDefaults.bool(
-            forKey: .isUserLocationProjectionOnGraphEnabled, defaultValue: false
-        ),
+        graphProjection: UserDefaults.bool(forKey: .isUserLocationProjectionOnGraphEnabled, defaultValue: false)
+            ? ProjectionOptions() : .disabled,
         pointsOfInterestLoadingTimeout: .seconds(UserDefaults.int(
             forKey: .pointsOfInterestLoadingTimeoutSeconds, defaultValue: 10
         )),
@@ -49,13 +45,19 @@ func makeSessionConfig() -> SessionConfig {
     )
 }
 
-func makeMapViewConfig() -> MapViewConfig {
-    .init(
-        switchesLevelsAutomaticallyOnUserMovements: UserDefaults.bool(
-            forKey: .switchesLevelsAutomaticallyOnUserMovements, defaultValue: true
-        ),
-        staleStateTimeout: .seconds(UserDefaults.int(forKey: .staleStateTimeout, defaultValue: 5))
+/** Configures `mapView` for `session`. */
+@MainActor
+func configureMapView(_ mapView: MapView, with session: MapSession) {
+    mapView.configure(with: session)
+}
+
+/** Applies this app's user location Settings to a loaded map's `UserLocationManager`. */
+@MainActor
+func applyUserLocationSettings(to manager: UserLocationManager) {
+    manager.switchesLevelsAutomatically = UserDefaults.bool(
+        forKey: .switchesLevelsAutomaticallyOnUserMovements, defaultValue: true
     )
+    manager.staleStateTimeout = .seconds(UserDefaults.int(forKey: .staleStateTimeout, defaultValue: 5))
 }
 
 func sdkVersions() -> [String: Any] {
@@ -64,8 +66,8 @@ func sdkVersions() -> [String: Any] {
         .double(forKey: .simulatorDeviationRange, defaultValue: CommonAppConstants.simulatorDeviationRange)
 
     let specificKeysAndValues: [PreferencesKey: Any] = [
-        .mapVersion: Bundle.map.version,
-        .mapLibreVersion: Bundle.mapLibre.version
+        .mapLibreVersion: Bundle(for: MLNMapView.self).shortVersionString,
+        .widgetsVersion: WemapMapWidgets.version
     ]
 
     return Dictionary(uniqueKeysWithValues: specificKeysAndValues.map { ($0.rawValue, $1) })

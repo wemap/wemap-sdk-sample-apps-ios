@@ -7,8 +7,10 @@
 //
 
 import Foundation
+import MapLibre
 import WemapCoreSDK
 import WemapMapSDK
+import WemapMapWidgetsSDK
 import WemapPositioningSDKVPSARKit
 
 enum PreferencesKey: String {
@@ -16,12 +18,9 @@ enum PreferencesKey: String {
     case enableHapticFeedback,
          useWheelchair,
          // versions
-         mapVersion,
          mapLibreVersion,
-         positioningVersion,
+         widgetsVersion,
          // Core constants
-         isItineraryRecalculationEnabled,
-         isUserLocationProjectionOnItineraryEnabled,
          isUserLocationProjectionOnGraphEnabled,
          pointsOfInterestLoadingTimeoutSeconds,
          isAnalyticsEnabled,
@@ -55,7 +54,10 @@ enum PreferencesKey: String {
          conveyingDetectorLinearConveyingBufferOffset,
          // Global navigation options
          arrivedDistanceThreshold,
+         isUserLocationProjectionOnItineraryEnabled,
+         isItineraryRecalculationEnabled,
          userPositionThreshold,
+         outdoorOffRouteDistance,
          navigationRecalculationTimeInterval
 }
 
@@ -66,15 +68,8 @@ enum AppConstants {
 
 func makeSessionConfig() -> SessionConfig {
     .init(
-        isItineraryRecalculationEnabled: UserDefaults.bool(
-            forKey: .isItineraryRecalculationEnabled, defaultValue: true
-        ),
-        isUserLocationProjectionOnItineraryEnabled: UserDefaults.bool(
-            forKey: .isUserLocationProjectionOnItineraryEnabled, defaultValue: true
-        ),
-        isUserLocationProjectionOnGraphEnabled: UserDefaults.bool(
-            forKey: .isUserLocationProjectionOnGraphEnabled, defaultValue: false
-        ),
+        graphProjection: UserDefaults.bool(forKey: .isUserLocationProjectionOnGraphEnabled, defaultValue: false)
+            ? ProjectionOptions() : .disabled,
         pointsOfInterestLoadingTimeout: .seconds(UserDefaults.int(
             forKey: .pointsOfInterestLoadingTimeoutSeconds, defaultValue: 10
         )),
@@ -82,13 +77,19 @@ func makeSessionConfig() -> SessionConfig {
     )
 }
 
-func makeMapViewConfig() -> MapViewConfig {
-    .init(
-        switchesLevelsAutomaticallyOnUserMovements: UserDefaults.bool(
-            forKey: .switchesLevelsAutomaticallyOnUserMovements, defaultValue: true
-        ),
-        staleStateTimeout: .seconds(UserDefaults.int(forKey: .staleStateTimeout, defaultValue: 5))
+/** Configures `mapView` for `session`. */
+@MainActor
+func configureMapView(_ mapView: MapView, with session: MapSession) {
+    mapView.configure(with: session)
+}
+
+/** Applies this app's user location Settings to a loaded map's `UserLocationManager`. */
+@MainActor
+func applyUserLocationSettings(to manager: UserLocationManager) {
+    manager.switchesLevelsAutomatically = UserDefaults.bool(
+        forKey: .switchesLevelsAutomaticallyOnUserMovements, defaultValue: true
     )
+    manager.staleStateTimeout = .seconds(UserDefaults.int(forKey: .staleStateTimeout, defaultValue: 5))
 }
 
 func makeVPSConfig() -> VPSConfig {
@@ -109,7 +110,7 @@ func makeVPSConfig() -> VPSConfig {
             backgroundScanMinInclinationAngle: UserDefaults.double(forKey: .backgroundScanMinInclinationAngle, defaultValue: 75),
             slowConnectionTimeout: .seconds(UserDefaults.int(forKey: .slowConnectionSeconds, defaultValue: 5)),
             usesGrayscaleImageForVPS: UserDefaults.bool(forKey: .usesGrayscaleImageForVPS, defaultValue: false),
-            cameraImageMaxSizeSmallerSide: UserDefaults.double(forKey: .cameraImageMaxSizeSmallerSide, defaultValue: 720),
+            cameraImageMaxSizeSmallerSide: UserDefaults.int(forKey: .cameraImageMaxSizeSmallerSide, defaultValue: 720),
             usesJPGImageForVPS: UserDefaults.bool(forKey: .usesJPGImageForVPS, defaultValue: true),
             jpgImageCompressionQuality: UserDefaults.int(forKey: .jpgImageCompressionQuality, defaultValue: 70)
         ),
@@ -138,9 +139,8 @@ func sdkVersions() -> [String: Any] {
         .bool(forKey: .useWheelchair, defaultValue: AppConstants.useWheelchair)
 
     let specificKeysAndValues: [PreferencesKey: Any] = [
-        .mapVersion: Bundle.map.version,
-        .mapLibreVersion: Bundle.mapLibre.version,
-        .positioningVersion: Bundle.positioningVPSARKit.version
+        .mapLibreVersion: Bundle(for: MLNMapView.self).shortVersionString,
+        .widgetsVersion: WemapMapWidgets.version
     ]
 
     return Dictionary(uniqueKeysWithValues: specificKeysAndValues.map { ($0.rawValue, $1) })

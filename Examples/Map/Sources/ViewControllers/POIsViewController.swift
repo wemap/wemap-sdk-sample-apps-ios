@@ -120,7 +120,7 @@ final class POIsViewController: MapViewController {
     }
     
     @IBAction func hideRandomPOI() {
-        guard let randomPOI = pointOfInterestManager.getAllPOIs().randomElement() else {
+        guard let randomPOI = pointOfInterestManager.getPOIs().randomElement() else {
             ToastHelper.showToast(message: "Random POI is nil", onView: view)
             return
         }
@@ -228,7 +228,7 @@ final class POIsViewController: MapViewController {
     // MARK: - Navigation
 
     override func shouldPerformSegue(withIdentifier _: String, sender _: Any?) -> Bool {
-        guard !pointOfInterestManager.getAllPOIs().isEmpty else {
+        guard !pointOfInterestManager.getPOIs().isEmpty else {
             ToastHelper.showToast(message: "This map has no POIs. So nothing to sort by distance or time", onView: view)
             return false
         }

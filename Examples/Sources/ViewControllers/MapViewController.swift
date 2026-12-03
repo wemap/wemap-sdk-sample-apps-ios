@@ -21,7 +21,6 @@ class MapViewController: UIViewController {
 
     var session: MapSession!
     var locationSourceType: LocationSourceType!
-    var mapViewConfig: MapViewConfig = .init()
 
     var map: MapView {
         view as! MapView // swiftlint:disable:this force_cast
@@ -56,7 +55,7 @@ class MapViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        map.configure(with: session, config: mapViewConfig)
+        configureMapView(map, with: session)
         observeMap()
     }
 
@@ -102,6 +101,7 @@ class MapViewController: UIViewController {
     }
 
     func mapLoaded() {
+        applyUserLocationSettings(to: locationManager)
         lateInit()
         view.accessibilityIdentifier = "mapViewLoaded"
     }

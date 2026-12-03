@@ -12,6 +12,35 @@ no link.
 
 ---
 
+## [2026.12.0](https://github.com/wemap/wemap-sdk-sample-apps-ios/releases/tag/2026.12.0)
+
+### Changed
+
+* Sample(Map+Positioning): the VPS screens show "Hold the phone straight in front of you" while the camera points too
+  low, from `scanIssues`, instead of the error toast flashing once per camera frame
+* Sample(Map): the SwiftUI map screen binds a camera position, follows the user with an animated button and
+  reads the camera from `onCameraChange`
+* Sample(Map): the offline map remembers its downloaded package by its version, file name and ETag
+* Sample(All): the settings show one *Wemap SDKs* version, pre-release suffix included, instead of one per SDK, and
+  the map apps add the *Wemap Widgets* version
+* Examples: the recalculation and itinerary-projection switches are in the Map and Map+Positioning navigation settings
+  and apply to each navigation, and the Positioning sample's projection switch, which no navigation read, is gone
+* Sample(Map, Map+Positioning): the automatic level switch and stale timeout settings are applied to the map's
+  `UserLocationManager` once the map has loaded, instead of to the map's config
+* Sample(Positioning+AR, Map+Positioning+AR): the AR navigation settings are applied as a style on the AR view's
+  navigation manager once the view has loaded, instead of to the view's config
+* Sample(Map, Map+Positioning, Map+Positioning+AR): the navigation settings take the outdoor off-route distance, and
+  the projection switches set the SDK's projection options
+
+### Fixed
+
+* Sample(Map+Positioning): the VPS camera no longer closes the moment it opens, leaving the map without a position
+
+### Dependencies
+
+* [WemapSDKs 1.0.0](https://github.com/wemap/wemap-sdk-ios-distribution/releases/tag/1.0.0), from 1.0.0-beta.2
+* [Map widgets 0.3.0](https://github.com/wemap/wemap-sdk-ios-widgets-distribution/releases/tag/0.3.0), from 0.2.0
+
 ## [2026.11.0](https://github.com/wemap/wemap-sdk-sample-apps-ios/releases/tag/2026.11.0)
 
 ### Added

@@ -7,6 +7,7 @@
 //
 
 import UIKit
+import WemapCoreSDK
 import WemapMapSDK
 
 final class CreditsViewController: UIViewController {
@@ -30,7 +31,7 @@ final class CreditsViewController: UIViewController {
 
     private lazy var creditsLabel: UILabel = {
         let label = UILabel()
-        let version = Bundle.map.version
+        let version = WemapSDKs.version
         let credits = "Cette carte a été créée par notre partenaire Wemap grâce aux données d'Open StreetMap."
         label.text = "\(credits) Version actuelle : \(version)."
         label.font = Self.cardFont

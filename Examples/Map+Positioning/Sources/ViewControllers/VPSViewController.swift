@@ -55,6 +55,7 @@ final class VPSViewController: UIViewController {
     private var mapTasks: [Task<Void, Never>] = []
 
     private weak var errorCameraToast: UILabel?
+    private weak var scanIssueToast: UILabel?
     private weak var vpsErrorCameraToast: UILabel?
 
     private var vpsLocationSource: VPSARKitLocationSource!
@@ -69,7 +70,7 @@ final class VPSViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        mapView.configure(with: session, config: makeMapViewConfig())
+        configureMapView(mapView, with: session)
         observeMap()
 
         // Out of the way of this screen's own bottom-trailing button stack. MapLibre defaults the
@@ -83,6 +84,7 @@ final class VPSViewController: UIViewController {
     }
 
     private func mapLoaded() {
+        applyUserLocationSettings(to: mapView.userLocationManager)
 
         localizeButton.isEnabled = true
         mapView.mapLibreDelegate = self
@@ -259,7 +261,7 @@ final class VPSViewController: UIViewController {
     }
     
     private func enableFollowIfNotAlreadyEnabled() {
-        if !mapView.userTrackingMode.isFollowing {
+        if mapView.userTrackingMode == .none {
             mapView.setUserTrackingMode(.follow, animated: true, completionHandler: nil)
         }
     }
@@ -296,6 +298,7 @@ final class VPSViewController: UIViewController {
     }
 
     private func observeVPS(_ source: VPSARKitLocationSource) {
+        observeScanIssues(source)
         let states = source.states.dropFirst() // it replays current state on subsribe but we don't need it
         let scanStatuses = source.scanStatuses
         let backgroundScanStatuses = source.backgroundScanStatuses
@@ -335,8 +338,8 @@ final class VPSViewController: UIViewController {
                 }
             },
             Task {
-                for await camera in cameraTrackingStates {
-                    print("Tracking state - \(camera.trackingState)")
+                for await trackingState in cameraTrackingStates {
+                    print("Tracking state - \(trackingState)")
                 }
             }
         ]
@@ -394,6 +397,29 @@ final class VPSViewController: UIViewController {
         }
     }
     
+    private func observeScanIssues(_ source: VPSARKitLocationSource) {
+        let scanIssues = source.scanIssues
+        observationTasks.append(Task { [weak self] in
+            for await issue in scanIssues {
+                guard let self else {
+                    return
+                }
+                handleScanIssue(issue)
+            }
+        })
+    }
+
+    // A state: the hint stays up while the phone points too low, and goes as soon as it no longer does.
+    private func handleScanIssue(_ issue: VPSARKitLocationSource.ScanIssue) {
+        scanIssueToast?.removeFromSuperview()
+        guard issue == .devicePointedTooLow else {
+            return
+        }
+        scanIssueToast = ToastHelper.showToast(
+            message: "Hold the phone straight in front of you", onView: cameraOverlay, hideDelay: 3600
+        )
+    }
+
     private func handleLocationError(_ error: Error) {
         if cameraOverlay.isHidden {
             return print("LocationManager failed with error - \(error)")
@@ -432,7 +458,11 @@ final class VPSViewController: UIViewController {
             showCameraView(session: vpsLocationSource.session)
             createScanningTimer()
         case .stopped:
-            closeCameraTouched()
+            // `scanStatuses` replays the current status, so a fresh subscription opens with `.stopped` while the scan
+            // the user just asked for is starting; closing here would cancel it
+            if !cameraOverlay.isHidden {
+                closeCameraTouched()
+            }
         @unknown default:
             fatalError()
         }
@@ -460,7 +490,7 @@ final class VPSViewController: UIViewController {
         }
         backgroundScanHint = ToastHelper.showToast(
             message: "Please hold your phone vertically in front of you to let system recognize your surroundings",
-            onView: view, hideDelay: .greatestFiniteMagnitude
+            onView: view, hideDelay: 3600
         )
     }
 

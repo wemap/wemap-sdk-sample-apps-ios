@@ -36,19 +36,9 @@
 			<key>Type</key>
 			<string>PSTitleValueSpecifier</string>
 			<key>Title</key>
-			<string>CoreSDK</string>
+			<string>Wemap SDKs</string>
 			<key>Key</key>
-			<string>coreVersion</string>
-			<key>DefaultValue</key>
-			<string>Unknown</string>
-		</dict>
-		<dict>
-			<key>Type</key>
-			<string>PSTitleValueSpecifier</string>
-			<key>Title</key>
-			<string>PositioningSDK</string>
-			<key>Key</key>
-			<string>positioningVersion</string>
+			<string>sdkVersion</string>
 			<key>DefaultValue</key>
 			<string>Unknown</string>
 		</dict>
@@ -57,16 +47,6 @@
 			<string>PSGroupSpecifier</string>
 			<key>Title</key>
 			<string>Preferences</string>
-		</dict>
-		<dict>
-			<key>Type</key>
-			<string>PSToggleSwitchSpecifier</string>
-			<key>Title</key>
-			<string>Project user location on itinerary</string>
-			<key>Key</key>
-			<string>isUserLocationProjectionOnItineraryEnabled</string>
-			<key>DefaultValue</key>
-			<true/>
 		</dict>
 		<dict>
 			<key>Type</key>

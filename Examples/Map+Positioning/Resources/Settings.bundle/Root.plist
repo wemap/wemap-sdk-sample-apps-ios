@@ -36,9 +36,9 @@
 			<key>Type</key>
 			<string>PSTitleValueSpecifier</string>
 			<key>Title</key>
-			<string>CoreSDK</string>
+			<string>Wemap SDKs</string>
 			<key>Key</key>
-			<string>coreVersion</string>
+			<string>sdkVersion</string>
 			<key>DefaultValue</key>
 			<string>Unknown</string>
 		</dict>
@@ -46,9 +46,9 @@
 			<key>Type</key>
 			<string>PSTitleValueSpecifier</string>
 			<key>Title</key>
-			<string>MapSDK</string>
+			<string>Wemap Widgets</string>
 			<key>Key</key>
-			<string>mapVersion</string>
+			<string>widgetsVersion</string>
 			<key>DefaultValue</key>
 			<string>Unknown</string>
 		</dict>
@@ -59,16 +59,6 @@
 			<string>MapLibre</string>
 			<key>Key</key>
 			<string>mapLibreVersion</string>
-			<key>DefaultValue</key>
-			<string>Unknown</string>
-		</dict>
-		<dict>
-			<key>Type</key>
-			<string>PSTitleValueSpecifier</string>
-			<key>Title</key>
-			<string>PositioningSDK</string>
-			<key>Key</key>
-			<string>positioningVersion</string>
 			<key>DefaultValue</key>
 			<string>Unknown</string>
 		</dict>
@@ -85,26 +75,6 @@
 			<string>Enable haptic feedback</string>
 			<key>Key</key>
 			<string>enableHapticFeedback</string>
-			<key>DefaultValue</key>
-			<true/>
-		</dict>
-		<dict>
-			<key>Type</key>
-			<string>PSToggleSwitchSpecifier</string>
-			<key>Title</key>
-			<string>Recalculate itinerary if user is far from itinerary</string>
-			<key>Key</key>
-			<string>isItineraryRecalculationEnabled</string>
-			<key>DefaultValue</key>
-			<true/>
-		</dict>
-		<dict>
-			<key>Type</key>
-			<string>PSToggleSwitchSpecifier</string>
-			<key>Title</key>
-			<string>Project user location on itinerary</string>
-			<key>Key</key>
-			<string>isUserLocationProjectionOnItineraryEnabled</string>
 			<key>DefaultValue</key>
 			<true/>
 		</dict>
@@ -644,15 +614,43 @@
 			<key>Type</key>
 			<string>PSGroupSpecifier</string>
 			<key>Title</key>
-			<string>User position threshold</string>
+			<string>Itinerary projection and recalculation</string>
 			<key>FooterText</key>
-			<string>The distance measured in meters indicates when the user&apos;s location will no longer be projected onto the itinerary and navigation will be recalculated. Default is 15 meters</string>
+			<string>Applied to each navigation the app starts.</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSToggleSwitchSpecifier</string>
+			<key>Title</key>
+			<string>Project user location on itinerary</string>
+			<key>Key</key>
+			<string>isUserLocationProjectionOnItineraryEnabled</string>
+			<key>DefaultValue</key>
+			<true/>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSToggleSwitchSpecifier</string>
+			<key>Title</key>
+			<string>Recalculate itinerary if user is far from itinerary</string>
+			<key>Key</key>
+			<string>isItineraryRecalculationEnabled</string>
+			<key>DefaultValue</key>
+			<true/>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Indoor off-route distance</string>
+			<key>FooterText</key>
+			<string>The distance in meters between the user&apos;s position and the itinerary beyond which an indoor user is off route, and the navigation is recalculated. Default is 15 meters</string>
 		</dict>
 		<dict>
 			<key>Type</key>
 			<string>PSTextFieldSpecifier</string>
 			<key>Title</key>
-			<string>User position threshold</string>
+			<string>Indoor off-route distance</string>
 			<key>Key</key>
 			<string>userPositionThreshold</string>
 			<key>DefaultValue</key>
@@ -670,15 +668,41 @@
 			<key>Type</key>
 			<string>PSGroupSpecifier</string>
 			<key>Title</key>
-			<string>Navigation recalculation time interval</string>
+			<string>Outdoor off-route distance</string>
 			<key>FooterText</key>
-			<string>The navigation recalculation time interval, measured in seconds, indicates the interval between consecutive navigation recalculations. An interval of less than 5 seconds is forbidden. Default is 5 seconds</string>
+			<string>The distance in meters between the user&apos;s position and the itinerary beyond which an outdoor user is off route, and the navigation is recalculated. Default is 50 meters</string>
 		</dict>
 		<dict>
 			<key>Type</key>
 			<string>PSTextFieldSpecifier</string>
 			<key>Title</key>
-			<string>Navigation recalculation time interval</string>
+			<string>Outdoor off-route distance</string>
+			<key>Key</key>
+			<string>outdoorOffRouteDistance</string>
+			<key>DefaultValue</key>
+			<string>50</string>
+			<key>IsSecure</key>
+			<false/>
+			<key>KeyboardType</key>
+			<string>NumberPad</string>
+			<key>AutocapitalizationType</key>
+			<string>None</string>
+			<key>AutocorrectionType</key>
+			<string>No</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSGroupSpecifier</string>
+			<key>Title</key>
+			<string>Minimum recalculation interval</string>
+			<key>FooterText</key>
+			<string>The minimum time in seconds between two recalculations. A value below 5 seconds is raised to 5 seconds. Default is 5 seconds</string>
+		</dict>
+		<dict>
+			<key>Type</key>
+			<string>PSTextFieldSpecifier</string>
+			<key>Title</key>
+			<string>Minimum recalculation interval</string>
 			<key>Key</key>
 			<string>navigationRecalculationTimeInterval</string>
 			<key>DefaultValue</key>

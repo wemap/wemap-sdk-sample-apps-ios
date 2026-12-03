@@ -24,7 +24,7 @@ final class LevelsViewController: MapViewController {
     private var uniqueLevels: Set<Float> = []
     
     private var pois: Set<PointOfInterest> {
-        pointOfInterestManager.getAllPOIs()
+        pointOfInterestManager.getPOIs()
     }
     
     override func viewDidLoad() {

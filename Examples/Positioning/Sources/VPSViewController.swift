@@ -148,9 +148,7 @@ final class VPSViewController: UIViewController {
         itinerarySourceLabel.text = itinerarySourceSwitch.isOn ? "Use manually created Itinerary" : "Use Itinerary provided by Wemap API"
     }
     
-    /**
-     - Warning: This method is temporary and may be removed in any future release.
-     */
+    /** Re-anchors VPS at the end of the escalators on level -1 with `forceUpdatePosition`. */
     @IBAction func forceUserPositionButtonTouched() {
         // Let consider levels mapping (level 0 => 0m, -1 => level -3.5m, level -2 => -7m) // From Wemap BO
         // We want to set position to the end of escalators at level -1
@@ -174,7 +172,7 @@ final class VPSViewController: UIViewController {
         mapPlaceholder.isHidden = false
         scanButtons.isHidden = true
         if itinerarySourceSwitch.isOn {
-            vpsLocationSource.itinerary = hardcodedItinerary().toItinerary()
+            vpsLocationSource.itinerary = hardcodedItinerary()
         } else {
             calculateItinerary()
         }
@@ -214,7 +212,7 @@ final class VPSViewController: UIViewController {
         }
     }
     
-    private func hardcodedItinerary() -> GeoJsonItinerary { // swiftlint:disable:this function_body_length
+    private func hardcodedItinerary() -> Itinerary { // swiftlint:disable:this function_body_length
 
         let origin = Coordinate(latitude: 48.88007462, longitude: 2.35591097, level: 0)
         let destination = Coordinate(latitude: 48.88141308, longitude: 2.35747255, level: -2)

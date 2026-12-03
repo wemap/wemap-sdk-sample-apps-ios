@@ -10,9 +10,22 @@ import Foundation
 import WemapCoreSDK
 
 var globalNavigationOptions: NavigationOptions {
-    .init(
+    let defaults = RecalculationOptions()
+    return .init(
         arrivedDistanceThreshold: UserDefaults.double(forKey: .arrivedDistanceThreshold, defaultValue: 15),
-        userPositionThreshold: UserDefaults.double(forKey: .userPositionThreshold, defaultValue: 15),
-        navigationRecalculationTimeInterval: UserDefaults.double(forKey: .navigationRecalculationTimeInterval, defaultValue: 5)
+        projection: UserDefaults.bool(forKey: .isUserLocationProjectionOnItineraryEnabled, defaultValue: true)
+            ? ProjectionOptions() : .disabled,
+        recalculation: .init(
+            isEnabled: UserDefaults.bool(forKey: .isItineraryRecalculationEnabled, defaultValue: true),
+            indoorOffRouteDistance: UserDefaults.double(
+                forKey: .userPositionThreshold, defaultValue: defaults.indoorOffRouteDistance
+            ),
+            minimumInterval: UserDefaults.double(
+                forKey: .navigationRecalculationTimeInterval, defaultValue: defaults.minimumInterval
+            ),
+            outdoorOffRouteDistance: UserDefaults.double(
+                forKey: .outdoorOffRouteDistance, defaultValue: defaults.outdoorOffRouteDistance
+            )
+        )
     )
 }

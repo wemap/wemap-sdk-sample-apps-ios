@@ -36,7 +36,7 @@ final class InitialViewController: UIViewController {
     private var packdataService: PackdataServicing?
     private let fileManager: FileManager = .default
     private let userDefaults: UserDefaults = .standard
-    private var packdata: Packdata?
+    private var packdata: StoredPackdata?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -217,12 +217,12 @@ final class InitialViewController: UIViewController {
         }
     }
 
-    private func loadPackdataIfAvailable() -> Packdata? {
+    private func loadPackdataIfAvailable() -> StoredPackdata? {
         guard let data = userDefaults.data(forKey: "packdata") else {
             return nil
         }
 
-        guard let packdata = try? JSONDecoder().decode(Packdata.self, from: data) else {
+        guard let packdata = try? JSONDecoder().decode(StoredPackdata.self, from: data) else {
             ToastHelper.showToast(message: "Failed to decode packdata from user defaults", onView: view)
             return nil
         }
@@ -244,9 +244,10 @@ final class InitialViewController: UIViewController {
             return false
         }
 
+        let stored = StoredPackdata(eTag: packdata.eTag, version: packdata.version, fileName: packdata.fileName)
         let encoded: Data
         do {
-            encoded = try JSONEncoder().encode(packdata)
+            encoded = try JSONEncoder().encode(stored)
         } catch {
             let message = "Failed to encode packdata with error: \(error)"
             ToastHelper.showToast(message: message, onView: view, hideDelay: 5)
@@ -254,7 +255,7 @@ final class InitialViewController: UIViewController {
         }
 
         userDefaults.set(encoded, forKey: "packdata")
-        self.packdata = packdata
+        self.packdata = stored
         return true
     }
 
@@ -274,6 +275,13 @@ final class InitialViewController: UIViewController {
         packdataService = new
         return new
     }
+}
+
+/** What the app keeps of a downloaded `Packdata` between launches: the file itself lives in Documents. */
+private struct StoredPackdata: Codable {
+    let eTag: String
+    let version: String
+    let fileName: String
 }
 
 extension InitialViewController: UIPickerViewDataSource {

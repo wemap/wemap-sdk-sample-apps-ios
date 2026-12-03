@@ -41,7 +41,7 @@ final class CustomCreditsViewController: UIViewController {
     }
 
     private func createMapView() {
-        mapView = CustomCreditsMapView(frame: view.bounds, session: session, config: makeMapViewConfig())
+        mapView = CustomCreditsMapView(frame: view.bounds, session: session)
         mapView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.insertSubview(mapView, at: 0)
 
@@ -56,6 +56,7 @@ final class CustomCreditsViewController: UIViewController {
     }
 
     private func lateInit() {
+        applyUserLocationSettings(to: mapView.userLocationManager)
         customizeAttributionButton()
 
         // The compass appears in the top-trailing corner as soon as the map is rotated - where this screen

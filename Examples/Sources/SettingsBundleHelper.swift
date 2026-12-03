@@ -12,7 +12,7 @@ import WemapCoreSDK
 private enum GlobalPreferencesKey: String {
     case appVersion,
          buildNumber,
-         coreVersion
+         sdkVersion
 }
 
 enum SettingsBundleHelper {
@@ -24,13 +24,26 @@ enum SettingsBundleHelper {
         defaults.setValuesForKeys(customKeysAndValues)
 
         let commonKeysAndValues: [GlobalPreferencesKey: Any] = [
-            .appVersion: Bundle.main.version,
-            .buildNumber: Bundle.main.build,
-            .coreVersion: Bundle.core.version
+            .appVersion: Bundle.main.shortVersionString,
+            .buildNumber: Bundle.main.bundleVersion,
+            .sdkVersion: WemapSDKs.version
         ]
 
         let dict = Dictionary(uniqueKeysWithValues: commonKeysAndValues.map { ($0.rawValue, $1) })
         defaults.setValuesForKeys(dict)
+    }
+}
+
+extension Bundle {
+
+    /** The bundle's `CFBundleShortVersionString`, or `"Unknown"` when it has none. */
+    var shortVersionString: String {
+        object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown"
+    }
+
+    /** The bundle's `CFBundleVersion`, or `"Unknown"` when it has none. */
+    var bundleVersion: String {
+        object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "Unknown"
     }
 }
 

@@ -39,11 +39,14 @@ class GeoARViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        arView.configure(with: session, config: makeGeoARViewConfig())
+        arView.configure(with: session)
 
         loadTask = Task { [weak self] in
             do {
-                _ = try await self?.arView.awaitLoaded()
+                guard let arView = try await self?.arView.awaitLoaded() else {
+                    return
+                }
+                applyARNavigationSettings(to: arView.navigationManager)
                 self?.geoARLoaded()
             } catch {
                 print("Failed to load the AR view with error - \(error)")

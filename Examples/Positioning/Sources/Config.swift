@@ -11,29 +11,19 @@ import WemapCoreSDK
 import WemapPositioningSDKVPSARKit
 
 enum PreferencesKey: String {
-    case positioningVersion,
-         // Core constants
-         isUserLocationProjectionOnItineraryEnabled,
-         isUserLocationProjectionOnGraphEnabled,
+    // Core constants
+    case isUserLocationProjectionOnGraphEnabled,
          isAnalyticsEnabled
 }
 
 func makeSessionConfig() -> SessionConfig {
     .init(
-        isUserLocationProjectionOnItineraryEnabled: UserDefaults.bool(
-            forKey: .isUserLocationProjectionOnItineraryEnabled, defaultValue: true
-        ),
-        isUserLocationProjectionOnGraphEnabled: UserDefaults.bool(
-            forKey: .isUserLocationProjectionOnGraphEnabled, defaultValue: false
-        ),
+        graphProjection: UserDefaults.bool(forKey: .isUserLocationProjectionOnGraphEnabled, defaultValue: false)
+            ? ProjectionOptions() : .disabled,
         isAnalyticsEnabled: UserDefaults.bool(forKey: .isAnalyticsEnabled, defaultValue: true)
     )
 }
 
 func sdkVersions() -> [String: Any] {
-    let specificKeysAndValues: [PreferencesKey: Any] = [
-        .positioningVersion: Bundle.positioningVPSARKit.version
-    ]
-
-    return Dictionary(uniqueKeysWithValues: specificKeysAndValues.map { ($0.rawValue, $1) })
+    [:]
 }

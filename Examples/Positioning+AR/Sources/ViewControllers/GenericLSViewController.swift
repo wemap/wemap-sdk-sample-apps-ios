@@ -182,7 +182,7 @@ final class GenericLSViewController: GeoARViewController {
             return nil
         }
 
-        let target = userCoordinate.coordinate(at: 50, facing: direction)
+        let target = userCoordinate.destination(distance: 50, bearing: direction)
         direction += 15
 
         return .init(

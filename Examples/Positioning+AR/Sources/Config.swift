@@ -12,9 +12,7 @@ import WemapGeoARSDK
 import WemapPositioningSDKVPSARKit
 
 enum PreferencesKey: String {
-    case positioningVersion,
-         geoARVersion,
-         navigationVisibilityDistance,
+    case navigationVisibilityDistance,
          // Core constants
          pointsOfInterestLoadingTimeoutSeconds,
          isAnalyticsEnabled
@@ -29,17 +27,14 @@ func makeSessionConfig() -> SessionConfig {
     )
 }
 
-func makeGeoARViewConfig() -> GeoARViewConfig {
+/** Applies the Settings screen's AR navigation values to `navigationManager`, once the AR view has loaded. */
+@MainActor
+func applyARNavigationSettings(to navigationManager: ARNavigationManaging) {
     // Use nil when the value equals the default, so the map configuration can provide it instead.
     let rawDistance = UserDefaults.double(forKey: .navigationVisibilityDistance, defaultValue: 10)
-    return .init(navigationVisibilityDistance: rawDistance == 10 ? nil : rawDistance)
+    navigationManager.style = .init(visibilityDistance: rawDistance == 10 ? nil : rawDistance)
 }
 
 func sdkVersions() -> [String: Any] {
-    let specificKeysAndValues: [PreferencesKey: Any] = [
-        .positioningVersion: Bundle.positioningVPSARKit.version,
-        .geoARVersion: Bundle.geoAR.version
-    ]
-
-    return Dictionary(uniqueKeysWithValues: specificKeysAndValues.map { ($0.rawValue, $1) })
+    [:]
 }

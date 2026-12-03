@@ -60,7 +60,6 @@ class SamplesTableViewController: UITableViewController {
         if let map = segue.destination as? MapViewController {
             map.session = session
             map.locationSourceType = locationSourceType
-            map.mapViewConfig = makeMapViewConfig()
         } else if let vc = segue.destination as? CustomCreditsViewController {
             vc.session = session
         }
@@ -110,7 +109,6 @@ class SamplesTableViewController: UITableViewController {
 
         controller.session = session
         controller.locationSourceType = locationSourceType
-        controller.mapViewConfig = makeMapViewConfig()
         return controller
     }
 }

@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/maplibre/maplibre-gl-native-distribution.git",
       "state" : {
-        "revision" : "c2e6e6bd24efa037a8ab13463d8ad047b929eb9f",
-        "version" : "7.0.0"
+        "revision" : "51a47dd173ffa4218826e1631b560bb1143f528a",
+        "version" : "7.1.0"
       }
     },
     {
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/wemap/wemap-sdk-ios-distribution",
       "state" : {
-        "revision" : "0983c03eb54077001e3e6d27039c0096d62a72c4",
-        "version" : "1.0.0-beta.2"
+        "revision" : "440e3e94de7208fa4edff8e7049d1bfb05ebb612",
+        "version" : "1.0.0"
       }
     },
     {
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/wemap/wemap-sdk-ios-widgets-distribution",
       "state" : {
-        "revision" : "2391d8f2c6b5cf244e7457ecae7d8e44ae3cc199",
-        "version" : "0.2.0"
+        "revision" : "9861f90214f9bc87dfa28badc212dd865a4339a2",
+        "version" : "0.3.0"
       }
     }
   ],

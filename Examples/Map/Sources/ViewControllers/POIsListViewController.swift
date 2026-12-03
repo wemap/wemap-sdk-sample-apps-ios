@@ -18,6 +18,21 @@ enum Section {
     case main
 }
 
+/** A row of the list: a POI, with its itinerary information once sorting has computed it. */
+private struct POIRow: Hashable {
+    let pointOfInterest: PointOfInterest
+    let itineraryInfo: ItineraryInfo?
+
+    init(pointOfInterest: PointOfInterest, itineraryInfo: ItineraryInfo? = nil) {
+        self.pointOfInterest = pointOfInterest
+        self.itineraryInfo = itineraryInfo
+    }
+
+    init(_ poiWithInfo: PointOfInterestWithItineraryInfo) {
+        self.init(pointOfInterest: poiWithInfo.pointOfInterest, itineraryInfo: poiWithInfo.itineraryInfo)
+    }
+}
+
 final class POIsListViewController: UITableViewController {
 
     unowned var poiManager: MapPointOfInterestManaging!
@@ -25,11 +40,11 @@ final class POIsListViewController: UITableViewController {
     var userCoordinate: Coordinate!
     var sortingType = SortingType.distance
 
-    private lazy var poisWithInfo: [PointOfInterestWithItineraryInfo] = poiManager
-        .getAllPOIs()
-        .map { .init(pointOfInterest: $0, itineraryInfo: nil) }
+    private lazy var poisWithInfo: [POIRow] = poiManager
+        .getPOIs()
+        .map { POIRow(pointOfInterest: $0) }
 
-    private lazy var dataSource = UITableViewDiffableDataSource<Section, PointOfInterestWithItineraryInfo>(
+    private lazy var dataSource = UITableViewDiffableDataSource<Section, POIRow>(
         tableView: tableView
     ) { tableView, indexPath, poiWithInfo in
         let poi = poiWithInfo.pointOfInterest
@@ -54,8 +69,8 @@ final class POIsListViewController: UITableViewController {
                 } else {
                     try await poiManager.sortPOIsByDuration(origin: userCoordinate)
                 }
-                poisWithInfo = sorted
-                applySnapshot(sorted)
+                poisWithInfo = sorted.map(POIRow.init)
+                applySnapshot(poisWithInfo)
             } catch {
                 applySnapshot(poisWithInfo)
             }
@@ -69,8 +84,8 @@ final class POIsListViewController: UITableViewController {
 
     // MARK: - Private
 
-    private func applySnapshot(_ items: [PointOfInterestWithItineraryInfo]) {
-        var snapshot = NSDiffableDataSourceSnapshot<Section, PointOfInterestWithItineraryInfo>()
+    private func applySnapshot(_ items: [POIRow]) {
+        var snapshot = NSDiffableDataSourceSnapshot<Section, POIRow>()
         snapshot.appendSections([.main])
         snapshot.appendItems(items)
         dataSource.apply(snapshot, animatingDifferences: true)

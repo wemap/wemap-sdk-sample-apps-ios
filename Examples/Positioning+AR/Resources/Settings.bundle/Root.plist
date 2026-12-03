@@ -36,29 +36,9 @@
 			<key>Type</key>
 			<string>PSTitleValueSpecifier</string>
 			<key>Title</key>
-			<string>WemapPositioning</string>
+			<string>Wemap SDKs</string>
 			<key>Key</key>
-			<string>positioningVersion</string>
-			<key>DefaultValue</key>
-			<string>Unknown</string>
-		</dict>
-		<dict>
-			<key>Type</key>
-			<string>PSTitleValueSpecifier</string>
-			<key>Title</key>
-			<string>WemapGeoAR</string>
-			<key>Key</key>
-			<string>geoARVersion</string>
-			<key>DefaultValue</key>
-			<string>Unknown</string>
-		</dict>
-		<dict>
-			<key>Type</key>
-			<string>PSTitleValueSpecifier</string>
-			<key>Title</key>
-			<string>WemapCore</string>
-			<key>Key</key>
-			<string>coreVersion</string>
+			<string>sdkVersion</string>
 			<key>DefaultValue</key>
 			<string>Unknown</string>
 		</dict>
