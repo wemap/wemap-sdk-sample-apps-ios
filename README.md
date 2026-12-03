@@ -7,6 +7,8 @@
 * iOS 15.5 or newer
 * Xcode 26.0 or newer
 * Swift 6.2 or newer
+* The VPS and AR samples (Positioning, Positioning+AR, and the VPS source in Map+Positioning) need a physical
+  device: the Simulator has no camera and no ARKit
 
 ## Installation
 
@@ -34,7 +36,7 @@ worked example of the migration. The three changes you will meet first:
   each app's `Config.swift` builds a value-type config at session or view creation time.
 
 The full guide, ordered so each step leaves your project compiling, ships with the SDK's API reference.
-See the [Wemap SDKs for iOS documentation](https://developers.getwemap.com/docs/ios-native/1.x/getting-started)
+See the [Wemap SDKs for iOS documentation](https://developers.getwemap.com/docs/ios-native/getting-started)
 and the [release notes](https://github.com/wemap/wemap-sdk-ios-distribution/releases).
 
 ## Examples
@@ -49,8 +51,12 @@ and the [release notes](https://github.com/wemap/wemap-sdk-ios-distribution/rele
   * Map in SwiftUI - The map, its bindings and its events in one SwiftUI screen
   * Custom credits - Overrides the credits action sheet, restyles the credits button, and sets up accessibility
 
-* Map+Positioning. Shows how to connect different Location Sources to `WemapMapSDK`.
+* Map+Positioning. Shows how to connect different location sources to `WemapMapSDK` — VPS (ARKit), simulator,
+  system default and GPS.
 
-* Positioning. Shows how to work VPS Location source without `WemapMapSDK`. For example if you want to connect `WemapPositioningSDKVPSARKit` to your own map.
+* Positioning. Shows how to use the VPS location source (`WemapPositioningSDKVPSARKit`) without `WemapMapSDK` —
+  for example to connect it to your own map.
 
-* Positioning+AR. Shows how to connect different Location Sources to `WemapGeoARSDK`.
+* Positioning+AR. Shows how to connect different location sources to `WemapGeoARSDK` — simulator, VPS (ARKit) and
+  GPS — plus an **AR in SwiftUI** sample: the AR view, its bindings and its events in one SwiftUI screen, driven by
+  GPS.
