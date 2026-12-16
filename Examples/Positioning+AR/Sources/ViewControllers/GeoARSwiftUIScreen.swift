@@ -27,6 +27,9 @@ struct GeoARSwiftUIScreen: View {
     @State private var userCoordinate: Coordinate?
     @State private var navigationInfo: NavigationInfo?
     @State private var selectedPOIs: Set<PointOfInterest> = []
+    @State private var isStartingNavigation = false
+    /** Why the last navigation did not start, or `nil` once the user has read it */
+    @State private var navigationFailure: String?
 
     var body: some View {
         VStack {
@@ -54,11 +57,23 @@ struct GeoARSwiftUIScreen: View {
                 guard let poi = selectedPOIs.first, let arView else {
                     return
                 }
+                isStartingNavigation = true
                 Task {
-                    _ = try? await arView.navigationManager.startNavigation(destination: poi.coordinate)
+                    do {
+                        _ = try await arView.navigationManager.startNavigation(destination: poi.coordinate)
+                    } catch {
+                        navigationFailure = "\(error)"
+                    }
+                    isStartingNavigation = false
                 }
             }
-            .disabled(selectedPOIs.isEmpty)
+            .disabled(selectedPOIs.isEmpty || navigationInfo != nil || isStartingNavigation)
+            .alert(
+                "Failed to start navigation",
+                isPresented: .init(get: { navigationFailure != nil }, set: { _ in navigationFailure = nil }),
+                actions: {},
+                message: { Text(navigationFailure ?? "") }
+            )
         }
     }
 }

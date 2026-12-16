@@ -48,5 +48,7 @@ extension Bundle {
 }
 
 enum CommonAppConstants {
-    nonisolated(unsafe) static var simulatorDeviationRange: Double = 20
+    static let defaultSimulatorDeviationRange: Double = 20
+
+    nonisolated(unsafe) static var simulatorDeviationRange = defaultSimulatorDeviationRange
 }

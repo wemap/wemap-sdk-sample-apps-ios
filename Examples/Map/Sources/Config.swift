@@ -34,13 +34,20 @@ enum PreferencesKey: String {
          navigationRecalculationTimeInterval
 }
 
-func makeSessionConfig() -> SessionConfig {
+/**
+ The session config from this app's Settings.
+
+ - Parameter environment: The backend of the map data and of the itineraries alike.
+ */
+func makeSessionConfig(environment: Environment) -> SessionConfig {
     .init(
         graphProjection: UserDefaults.bool(forKey: .isUserLocationProjectionOnGraphEnabled, defaultValue: false)
             ? ProjectionOptions() : .disabled,
         pointsOfInterestLoadingTimeout: .seconds(UserDefaults.int(
             forKey: .pointsOfInterestLoadingTimeoutSeconds, defaultValue: 10
         )),
+        environment: environment,
+        directionsEnvironment: environment,
         isAnalyticsEnabled: UserDefaults.bool(forKey: .isAnalyticsEnabled, defaultValue: true)
     )
 }
@@ -62,8 +69,10 @@ func applyUserLocationSettings(to manager: UserLocationManager) {
 
 func sdkVersions() -> [String: Any] {
 
-    CommonAppConstants.simulatorDeviationRange = UserDefaults
-        .double(forKey: .simulatorDeviationRange, defaultValue: CommonAppConstants.simulatorDeviationRange)
+    let defaultRange = CommonAppConstants.defaultSimulatorDeviationRange
+    let range = UserDefaults.double(forKey: .simulatorDeviationRange, defaultValue: defaultRange)
+    // The simulator draws from -range/2...range/2, which a negative range would reverse
+    CommonAppConstants.simulatorDeviationRange = range < 0 ? defaultRange : range
 
     let specificKeysAndValues: [PreferencesKey: Any] = [
         .mapLibreVersion: Bundle(for: MLNMapView.self).shortVersionString,

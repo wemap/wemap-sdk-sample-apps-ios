@@ -50,6 +50,8 @@ final class VPSViewController: UIViewController {
 
     private var arView: ARView?
     private var scanningTimerTask: Task<Void, Never>?
+    private var itineraryTask: Task<Void, Never>?
+    private var isItineraryWaitingForPosition = false
     private var observationTasks: [Task<Void, Never>] = []
     /** Separate from `observationTasks`, which `mapLoaded()` reassigns */
     private var mapTasks: [Task<Void, Never>] = []
@@ -202,6 +204,9 @@ final class VPSViewController: UIViewController {
     }
 
     @IBAction func closeTouched() {
+        // Each holds this screen until it ends
+        itineraryTask?.cancel()
+        scanningTimerTask?.cancel()
         dismiss(animated: true)
     }
     
@@ -359,6 +364,13 @@ final class VPSViewController: UIViewController {
     }
     
     @IBAction func closeCameraTouched() {
+        if isItineraryWaitingForPosition {
+            itineraryTask?.cancel()
+        }
+        closeCamera()
+    }
+
+    private func closeCamera() {
         vpsLocationSource.stopScan()
         scanningTimerTask?.cancel()
         scanningTimerTask = nil
@@ -461,7 +473,7 @@ final class VPSViewController: UIViewController {
             // `scanStatuses` replays the current status, so a fresh subscription opens with `.stopped` while the scan
             // the user just asked for is starting; closing here would cancel it
             if !cameraOverlay.isHidden {
-                closeCameraTouched()
+                closeCamera()
             }
         @unknown default:
             fatalError()
@@ -542,58 +554,61 @@ final class VPSViewController: UIViewController {
             return print("Can't compute itineraries, there is no selected POI")
         }
         
+        // The last tap wins: two computations that both end would draw two routes
+        itineraryTask?.cancel()
+
         if let origin = locationManager.lastCoordinate {
-            calculateAndDrawItinerary(from: origin, to: selectedPOI.coordinate)
+            itineraryTask = Task { await calculateAndDrawItinerary(from: origin, to: selectedPOI) }
             return
         }
-        
-        Task {
+
+        itineraryTask = Task {
             do {
                 try await checkLocationSource(message: "We need to know your location to compute the best route. We will use your camera to localize you")
+                try Task.checkCancellation()
                 startScan()
             } catch {
+                guard !Task.isCancelled else {
+                    return
+                }
                 ToastHelper.showToast(message: (error as NSError).domain, onView: view, hideDelay: Delay.short)
                 return
             }
 
-            let firstCoordinate: Coordinate
-            let stream = locationManager.coordinates
-            do {
-                firstCoordinate = try await withTimeout(20) {
-                    var iterator = stream.makeAsyncIterator()
-                    return await iterator.next()!
-                }
-            } catch {
-                let message = if error is WemapError {
-                    "It took too long to localize you. Please try again"
-                } else {
-                    (error as NSError).domain
-                }
-                ToastHelper.showToast(message: message, onView: view, hideDelay: Delay.short)
+            // No timeout, as the user can choose to continue the scan: closing the camera is what ends the wait. Not
+            // the end of the scan, which comes before the position it found
+            isItineraryWaitingForPosition = true
+            var iterator = locationManager.coordinates.makeAsyncIterator()
+            let firstCoordinate = await iterator.next()
+            isItineraryWaitingForPosition = false
+            guard !Task.isCancelled, let firstCoordinate else {
                 return
             }
 
-            calculateAndDrawItinerary(from: firstCoordinate, to: selectedPOI.coordinate)
+            await calculateAndDrawItinerary(from: firstCoordinate, to: selectedPOI)
         }
     }
     
-    private func calculateAndDrawItinerary(from: Coordinate, to: Coordinate) {
+    private func calculateAndDrawItinerary(from origin: Coordinate, to poi: PointOfInterest) async {
         let searchRules: ItinerarySearchRules = AppConstants.useWheelchair ? .wheelchair : .init()
 
-        Task {
-            do {
-                let itineraries = try await itineraryManager
-                    .computeItineraries(origin: from, destination: to, searchRules: searchRules)
+        do {
+            let itineraries = try await itineraryManager
+                .computeItineraries(origin: origin, destination: poi.coordinate, searchRules: searchRules)
 
-                renderItinerary(itineraries.first!)
-            } catch is CancellationError {
+            // A tap on the map can unselect the POI, or select another one, while its route is computed
+            guard !Task.isCancelled, pointOfInterestManager.getSelectedPOI()?.id == poi.id else {
                 return
-            } catch {
-                ToastHelper.showToast(message: "Failed to compute itineraries with error - \(error)", onView: view)
             }
+            renderItinerary(itineraries.first!)
+        } catch {
+            guard !Task.isCancelled else {
+                return
+            }
+            ToastHelper.showToast(message: "Failed to compute itineraries with error - \(error)", onView: view)
         }
     }
-    
+
     private func renderItinerary(_ itinerary: Itinerary) {
 
         guard itineraryManager.addItinerary(itinerary) else {

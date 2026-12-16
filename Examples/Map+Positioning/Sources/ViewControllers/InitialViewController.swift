@@ -18,9 +18,6 @@ final class InitialViewController: UIViewController {
     @IBOutlet var loadMapButton: UIButton!
 
     private let pickerSources: [LocationSourceType] = LocationSourceType.allCases
-    private var locationSourceType: LocationSourceType? {
-        .init(rawValue: sourcePicker.selectedRow(inComponent: 0))
-    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -43,6 +40,8 @@ final class InitialViewController: UIViewController {
 
     @IBAction func showMap() {
 
+        let locationSourceType = LocationSourceType(rawValue: sourcePicker.selectedRow(inComponent: 0))
+
         let isAvailable = switch locationSourceType {
         case .simulator: SimulatorLocationSource.isAvailable
         case .vps: VPSARKitLocationSource.isAvailable
@@ -53,7 +52,7 @@ final class InitialViewController: UIViewController {
             return showUnavailableAlert()
         }
 
-        loadMap()
+        loadMap(locationSourceType: locationSourceType)
     }
 
     private func showUnavailableAlert(message: String = "Desired location source is unavailable on this device") {
@@ -62,9 +61,16 @@ final class InitialViewController: UIViewController {
         present(alert, animated: true)
     }
 
-    private func loadMap() {
+    /**
+     Loads the map in the field, then shows it.
+
+     - Parameter locationSourceType: The source checked at the tap: the picker can be on another one once the map is
+       ready.
+     */
+    private func loadMap(locationSourceType: LocationSourceType?) {
         guard let text = mapIDTextField.text, let id = Int(text) else {
-            fatalError("Failed to get int ID from - \(String(describing: mapIDTextField.text))")
+            ToastHelper.showToast(message: "Enter a valid map id", onView: view)
+            return
         }
 
         SettingsBundleHelper.applySettings(customKeysAndValues: sdkVersions())
@@ -76,14 +82,14 @@ final class InitialViewController: UIViewController {
             }
             do {
                 let session = try await MapSession(mapID: id, token: Constants.token, config: makeSessionConfig())
-                showMap(session: session)
+                showMap(session: session, locationSourceType: locationSourceType)
             } catch {
-                print("Failed to create session with error - \(error)")
+                ToastHelper.showToast(message: "Failed to load map with error - \(error)", onView: view)
             }
         }
     }
 
-    private func showMap(session: MapSession) {
+    private func showMap(session: MapSession, locationSourceType: LocationSourceType?) {
 
         let storyboard = UIStoryboard(name: "Main", bundle: nil)
 

@@ -29,14 +29,36 @@ final class InitialViewController: UIViewController {
     @IBOutlet var envSwitch: UISwitch!
 
     private let locationSourceTitles = LocationSourceType.allCases.map(\.name)
-    private var environment: Environment = .prod
+
+    private var isLoadingMap = false
 
     // MARK: - Packdata Properties
 
-    private var packdataService: PackdataServicing?
-    private let fileManager: FileManager = .default
-    private let userDefaults: UserDefaults = .standard
-    private var packdata: StoredPackdata?
+    private var isPackdataUpdateAvailable = false
+    /** Whether the stored packdata failed to load, so an update check that finds none still leaves it to download. */
+    private var isPackdataBroken = false
+    private var isPackdataWorkRunning = false
+
+    // MARK: - Computed Properties
+
+    private var environment: Environment {
+        envSwitch.isOn ? .prod : .dev
+    }
+
+    /** Whether the next tap downloads the packdata instead of checking for an update. */
+    private var shouldDownloadPackdata: Bool {
+        packdata == nil || isPackdataUpdateAvailable || isPackdataBroken
+    }
+
+    /** The map id in the field, or `nil` when it is empty or not a number. */
+    private var enteredMapID: Int? {
+        mapIDTextField.text.flatMap { Int($0) }
+    }
+
+    /** The offline map stored for the map id in the field, on the selected backend. */
+    private var packdata: StoredPackdata? {
+        enteredMapID.flatMap { PackdataStore.stored(mapID: $0, environment: environment) }
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -49,22 +71,13 @@ final class InitialViewController: UIViewController {
         view.addGestureRecognizer(tap)
         
         mapIDTextField.text = "\(Constants.mapID)"
+        mapIDTextField.addTarget(self, action: #selector(mapChoiceChanged), for: .editingChanged)
 
-        packdata = loadPackdataIfAvailable()
-        if let packdata {
-            packdataLabel.text = "Offline packdata (v\(packdata.version))"
-            loadMapButton.isEnabled = true
-        } else {
-            checkAndDownloadButton.setTitle("Download", for: .selected)
-            checkAndDownloadButton.isSelected = true
-        }
+        updatePackdataUI()
     }
 
     @IBAction func onlineSwitchToggle() {
-        let isSwitchOn = onlineSwitch.isOn
-        onlineLabel.text = isSwitchOn ? "Online" : "Offline"
-        packdataStackView.isHidden = isSwitchOn
-        loadMapButton.isEnabled = isSwitchOn || packdata != nil
+        updateOnlineUI()
     }
     
     @objc func dismissKeyboard() {
@@ -84,23 +97,38 @@ final class InitialViewController: UIViewController {
             return showAlert(message: "Desired location source is unavailable on this device")
         }
         
-        loadMap()
+        loadMap(locationSourceType: locationSourceType)
     }
 
     @IBAction func checkForPackdataUpdatesButtonClicked() {
-        if checkAndDownloadButton.isSelected {
-            downloadNewPackdata()
+        if shouldDownloadPackdata {
+            downloadPackdata()
         } else {
             checkForUpdates()
         }
     }
 
     @IBAction func envSwitched() {
-        environment = envSwitch.isOn ? .prod : .dev
         envLabel.text = envSwitch.isOn ? "Prod" : "Dev"
+        // Each environment has maps of its own, and `Constants.mapID` is on Prod only
+        mapIDTextField.text = envSwitch.isOn ? "\(Constants.mapID)" : ""
+        mapChoiceChanged()
     }
 
     // MARK: - Private
+
+    @objc private func mapChoiceChanged() {
+        isPackdataUpdateAvailable = false
+        isPackdataBroken = false
+        updatePackdataUI()
+    }
+
+    private func updateOnlineUI() {
+        let isOnline = onlineSwitch.isOn
+        onlineLabel.text = isOnline ? "Online" : "Offline"
+        packdataStackView.isHidden = isOnline
+        loadMapButton.isEnabled = !isLoadingMap && (isOnline || packdata != nil)
+    }
 
     private func showAlert(message: String) {
         let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
@@ -109,82 +137,75 @@ final class InitialViewController: UIViewController {
     }
 
     private func getMapID() -> Int? {
-        guard let text = mapIDTextField.text, let id = Int(text) else {
-            ToastHelper.showToast(message: "Failed to get int ID from - \(mapIDTextField.text ?? "nil")", onView: view)
+        guard let enteredMapID else {
+            ToastHelper.showToast(message: "Enter a valid map id", onView: view)
             return nil
         }
-        return id
+        return enteredMapID
     }
 
-    private func loadMap() {
-        loadMapButton.isEnabled = false
+    /**
+     Loads the map in the field, then shows the samples.
+
+     - Parameter locationSourceType: The source checked at the tap: the picker can be on another one once the map is
+       ready.
+     */
+    private func loadMap(locationSourceType: LocationSourceType?) {
+        guard let id = getMapID() else {
+            return
+        }
+
+        let isOnline = onlineSwitch.isOn
+        let config = makeSessionConfig(environment: environment)
+
+        isLoadingMap = true
+        updateOnlineUI()
         Task {
-            defer { loadMapButton.isEnabled = true }
+            defer {
+                isLoadingMap = false
+                updateOnlineUI()
+            }
             do {
-                let session = try await onlineSwitch.isOn ? loadOnlineMapSession() : loadOfflineMapSession()
-                showMap(session)
-            } catch is CancellationError {
-                return
+                let session = if isOnline {
+                    try await MapSession(mapID: id, token: Constants.token, config: config)
+                } else {
+                    try await PackdataStore.makeSession(mapID: id, config: config)
+                }
+                showMap(session, locationSourceType: locationSourceType)
             } catch {
                 ToastHelper.showToast(message: "Failed to load map with error - \(error)", onView: view)
+                // The field and the switch stay editable while a map loads
+                if !isOnline, id == enteredMapID, config.environment == environment {
+                    isPackdataBroken = true
+                    updatePackdataUI()
+                }
             }
         }
     }
 
-    private func loadOnlineMapSession() async throws -> MapSession {
-        guard let id = getMapID() else {
-            ToastHelper.showToast(message: "Failed to get map ID", onView: view)
-            throw CancellationError()
-        }
-        return try await .init(mapID: id, token: Constants.token, config: makeSessionConfig())
-    }
-
-    private func loadOfflineMapSession() async throws -> MapSession {
-        guard let packdata else {
-            ToastHelper.showToast(message: "Failed to get map ID", onView: view)
-            throw CancellationError()
-        }
-        let packdataURL = fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent(packdata.fileName)
-        return try await .init(offlineZip: packdataURL, config: makeSessionConfig())
-    }
-
-    private func showMap(_ session: MapSession) {
+    private func showMap(_ session: MapSession, locationSourceType: LocationSourceType?) {
 
         SettingsBundleHelper.applySettings(customKeysAndValues: sdkVersions())
 
         let vc = UIStoryboard(name: "Main", bundle: nil)
             .instantiateViewController(withIdentifier: "samplesTVC") as! SamplesTableViewController // swiftlint:disable:this force_cast
         vc.session = session
-        vc.locationSourceType = LocationSourceType(rawValue: sourcePicker.selectedRow(inComponent: 0))
+        vc.locationSourceType = locationSourceType
         
         show(vc, sender: nil)
     }
 
     // MARK: - Packdata Methods
 
-    private func downloadNewPackdata() {
+    private func downloadPackdata() {
         guard let id = getMapID() else {
             return
         }
 
-        checkAndDownloadButton.isEnabled = false
-
-        let service = getPackdataService(mapID: id)
-        Task {
-            do {
-                let packdata = try await service.downloadPackdata()
-                guard storePackdata(packdata) else {
-                    return
-                }
-                checkAndDownloadButton.isSelected = false
-                checkAndDownloadButton.setTitle("Downloaded (v\(packdata.version))", for: .normal)
-                loadMapButton.isEnabled = true
-            } catch {
-                let message = "Failed to download packdata with error: \(error)"
-                ToastHelper.showToast(message: message, onView: view, hideDelay: 5)
-                checkAndDownloadButton.isEnabled = true
-            }
+        startPackdataWork(failureMessage: "Failed to download packdata with error") { [self] in
+            try await PackdataStore.download(mapID: id, environment: environment, onProgress: showDownloadProgress)
+            isPackdataUpdateAvailable = false
+            isPackdataBroken = false
         }
     }
 
@@ -193,95 +214,66 @@ final class InitialViewController: UIViewController {
             return
         }
 
-        guard let etag = getETag() else {
+        startPackdataWork(failureMessage: "Failed to check for packdata updates with error") { [self] in
+            isPackdataUpdateAvailable = try await PackdataStore.isUpdateAvailable(mapID: id, environment: environment)
+            if !isPackdataUpdateAvailable {
+                showAlert(message: "No new packdata available yet")
+            }
+        }
+    }
+
+    /** Runs `work` with the map id and the backend locked: what it ends with is about that map only. */
+    private func startPackdataWork(failureMessage: String, work: @escaping @MainActor () async throws -> Void) {
+        isPackdataWorkRunning = true
+        checkAndDownloadButton.isEnabled = false
+        setMapChoiceEnabled(false)
+
+        Task {
+            do {
+                try await work()
+            } catch {
+                ToastHelper.showToast(message: "\(failureMessage): \(error)", onView: view, hideDelay: 5)
+            }
+            isPackdataWorkRunning = false
+            setMapChoiceEnabled(true)
+            updatePackdataUI()
+        }
+    }
+
+    /** Reflects the offline map of the map id in the field, which is what can be loaded offline. */
+    private func updatePackdataUI() {
+        updateOnlineUI()
+        // The button shows the progress meanwhile
+        guard !isPackdataWorkRunning else {
             return
         }
 
-        checkAndDownloadButton.isEnabled = false
-
-        let service = getPackdataService(mapID: id)
-        Task {
-            defer { checkAndDownloadButton.isEnabled = true }
-            do {
-                let available = try await service.isNewPackdataAvailable(eTag: etag)
-                checkAndDownloadButton.isSelected = available
-                let title = available ? "Download new packdata" : "Check for updates"
-                checkAndDownloadButton.setTitle(title, for: .normal)
-                if !available {
-                    showAlert(message: "No new packdata available yet")
-                }
-            } catch {
-                let message = "Failed to check for packdata updates with error: \(error)"
-                ToastHelper.showToast(message: message, onView: view)
-            }
+        let packdata = packdata
+        packdataLabel.text = packdata.map { "Offline packdata (v\($0.version))" } ?? "Offline packdata"
+        let title = if packdata == nil {
+            "Download"
+        } else if shouldDownloadPackdata {
+            "Download new packdata"
+        } else {
+            "Check for updates"
         }
+        checkAndDownloadButton.setTitle(title, for: .normal)
+        checkAndDownloadButton.isEnabled = true
     }
 
-    private func loadPackdataIfAvailable() -> StoredPackdata? {
-        guard let data = userDefaults.data(forKey: "packdata") else {
-            return nil
+    private func showDownloadProgress(_ progress: OperationProgress) {
+        let title = if let fraction = progress.fraction {
+            "Downloading \(Int(fraction * 100)) %"
+        } else {
+            "Downloading…"
         }
-
-        guard let packdata = try? JSONDecoder().decode(StoredPackdata.self, from: data) else {
-            ToastHelper.showToast(message: "Failed to decode packdata from user defaults", onView: view)
-            return nil
-        }
-        return packdata
+        checkAndDownloadButton.setTitle(title, for: .normal)
     }
 
-    private func storePackdata(_ packdata: Packdata) -> Bool {
-        let documentsURL = fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        let destinationURL = documentsURL.appendingPathComponent(packdata.fileName)
-
-        do {
-            if fileManager.fileExists(atPath: destinationURL.path) {
-                try fileManager.removeItem(at: destinationURL)
-            }
-            try fileManager.moveItem(at: packdata.fileURL, to: destinationURL)
-        } catch {
-            let message = "Failed to save downloaded packdata with error: \(error)"
-            ToastHelper.showToast(message: message, onView: view, hideDelay: 5)
-            return false
-        }
-
-        let stored = StoredPackdata(eTag: packdata.eTag, version: packdata.version, fileName: packdata.fileName)
-        let encoded: Data
-        do {
-            encoded = try JSONEncoder().encode(stored)
-        } catch {
-            let message = "Failed to encode packdata with error: \(error)"
-            ToastHelper.showToast(message: message, onView: view, hideDelay: 5)
-            return false
-        }
-
-        userDefaults.set(encoded, forKey: "packdata")
-        self.packdata = stored
-        return true
+    private func setMapChoiceEnabled(_ isEnabled: Bool) {
+        mapIDTextField.isEnabled = isEnabled
+        envSwitch.isEnabled = isEnabled
     }
-
-    private func getETag() -> String? {
-        guard let etag = packdata?.eTag else {
-            ToastHelper.showToast(message: "Failed to get ETag from user defaults", onView: view)
-            return nil
-        }
-        return etag
-    }
-
-    private func getPackdataService(mapID: Int) -> PackdataServicing {
-        if let packdataService {
-            return packdataService
-        }
-        let new = MapSession.createPackdataService(mapID: mapID, environment: environment)
-        packdataService = new
-        return new
-    }
-}
-
-/** What the app keeps of a downloaded `Packdata` between launches: the file itself lives in Documents. */
-private struct StoredPackdata: Codable {
-    let eTag: String
-    let version: String
-    let fileName: String
 }
 
 extension InitialViewController: UIPickerViewDataSource {

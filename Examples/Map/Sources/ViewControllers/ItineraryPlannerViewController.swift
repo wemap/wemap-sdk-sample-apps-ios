@@ -236,7 +236,10 @@ final class ItineraryPlannerViewController: MapViewController {
                     itinerary, options: globalNavigationOptions, searchRules: rules,
                     itineraryOptions: globalItineraryOptions
                 )
-                simulator?.setItinerary(navigation.itinerary)
+                // It can have stopped already, by the Stop button or at the destination, and that reset the simulator
+                if navigationManager.hasActiveNavigation {
+                    simulator?.setItinerary(navigation.itinerary)
+                }
                 // Only after the navigation has taken the drawn itinerary over: `addNavigation` reuses the
                 // line the form already drew and restyles it, which leaves the form's `detach()` with nothing
                 // to erase. Detaching first would instead erase it and make the navigation redraw the same

@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/wemap/wemap-sdk-ios-distribution",
       "state" : {
-        "revision" : "440e3e94de7208fa4edff8e7049d1bfb05ebb612",
-        "version" : "1.0.0"
+        "revision" : "d498ad8bddc9ffcd0edeff29188a35323ec0c0ef",
+        "version" : "1.1.0"
       }
     },
     {
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/wemap/wemap-sdk-ios-widgets-distribution",
       "state" : {
-        "revision" : "9861f90214f9bc87dfa28badc212dd865a4339a2",
-        "version" : "0.3.0"
+        "revision" : "97c7f4243cad733d35a4d5e9afb4af2a440e042b",
+        "version" : "0.4.0"
       }
     }
   ],

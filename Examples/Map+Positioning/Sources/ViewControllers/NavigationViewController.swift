@@ -44,6 +44,7 @@ final class NavigationViewController: MapViewController {
         map.navigationManager
     }
 
+    private var isStartingNavigation = false
     private var observationTasks: [Task<Void, Never>] = []
 
     override func viewDidLoad() {
@@ -126,7 +127,7 @@ final class NavigationViewController: MapViewController {
 
     @IBAction func startNavigationFromUserLocation() {
         let to = userCreatedAnnotations.first!
-        let destination = Coordinate(coordinate2D: to.coordinate, level: Float(to.subtitle!!)!)
+        let destination = Coordinate(coordinate2D: to.coordinate, levels: getLevelFromAnnotation(to))
 
         startNavigation(origin: nil, destination: destination)
     }
@@ -219,7 +220,8 @@ final class NavigationViewController: MapViewController {
     }
 
     private func startNavigation(origin: Coordinate?, destination: Coordinate) {
-        disableStartButtons()
+        isStartingNavigation = true
+        updateUI()
 
         Task {
             do {
@@ -227,24 +229,25 @@ final class NavigationViewController: MapViewController {
                     origin: origin, destination: destination, options: globalNavigationOptions,
                     itineraryOptions: globalItineraryOptions
                 )
-                simulator?.setItinerary(navigation.itinerary)
-                stopNavigationButton.isEnabled = true
+                // It can have stopped already, by the Stop button or at the destination, and that reset the simulator
+                if navigationManager.hasActiveNavigation {
+                    simulator?.setItinerary(navigation.itinerary)
+                }
             } catch {
                 let text = "Failed to start navigation from user position to - \(destination) with error - \(error)"
                 ToastHelper.showToast(message: text, onView: view, hideDelay: Delay.long)
             }
+            isStartingNavigation = false
+            stopNavigationButton.isEnabled = navigationManager.hasActiveNavigation
+            updateUI()
         }
     }
 
     private func updateUI() {
-        startNavigationButton.isEnabled = userCreatedAnnotations.count == 1 && !stopNavigationButton.isEnabled
-        startNavigationFromUserCreatedAnnotationsButton.isEnabled = userCreatedAnnotations.count == 2 && !stopNavigationButton.isEnabled
+        let canStart = !stopNavigationButton.isEnabled && !isStartingNavigation
+        startNavigationButton.isEnabled = userCreatedAnnotations.count == 1 && canStart
+        startNavigationFromUserCreatedAnnotationsButton.isEnabled = userCreatedAnnotations.count == 2 && canStart
         removeUserCreatedAnnotationsButton.isEnabled = !userCreatedAnnotations.isEmpty
-    }
-
-    private func disableStartButtons() {
-        startNavigationButton.isEnabled = false
-        startNavigationFromUserCreatedAnnotationsButton.isEnabled = false
     }
 
     private func getLevelFromAnnotation(_ annotation: MLNAnnotation) -> Levels {

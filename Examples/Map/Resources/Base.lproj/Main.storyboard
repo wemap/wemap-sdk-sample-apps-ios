@@ -177,166 +177,10 @@
                     <view key="view" contentMode="scaleToFill" id="ygm-k9-QXt" customClass="MapView" customModule="WemapMapSDK">
                         <rect key="frame" x="0.0" y="0.0" width="390" height="797"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <subviews>
-                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="2" translatesAutoresizingMaskIntoConstraints="NO" id="qSE-4D-Cgk" userLabel="Buttons Stack View">
-                                <rect key="frame" x="39" y="682" width="312" height="107"/>
-                                <subviews>
-                                    <stackView opaque="NO" contentMode="scaleToFill" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="bBV-hW-ztP">
-                                        <rect key="frame" x="0.0" y="0.0" width="312" height="34.333333333333336"/>
-                                        <subviews>
-                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="R2g-xX-YbX">
-                                                <rect key="frame" x="0.0" y="0.0" width="154" height="34.333333333333336"/>
-                                                <state key="normal" title="Button"/>
-                                                <buttonConfiguration key="configuration" style="filled" title="Apply filter"/>
-                                                <connections>
-                                                    <action selector="applyFilter" destination="3S0-Vr-XtB" eventType="touchUpInside" id="q28-N9-f49"/>
-                                                </connections>
-                                            </button>
-                                            <button opaque="NO" contentMode="scaleToFill" enabled="NO" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="oVB-gb-ZbE">
-                                                <rect key="frame" x="158" y="0.0" width="154" height="34.333333333333336"/>
-                                                <state key="normal" title="Button"/>
-                                                <buttonConfiguration key="configuration" style="tinted" title="Remove filters"/>
-                                                <connections>
-                                                    <action selector="removeFilters" destination="3S0-Vr-XtB" eventType="touchUpInside" id="f1y-cG-YM7"/>
-                                                </connections>
-                                            </button>
-                                        </subviews>
-                                    </stackView>
-                                    <stackView opaque="NO" contentMode="scaleToFill" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="5sV-cu-Trd">
-                                        <rect key="frame" x="0.0" y="36.333333333333371" width="312" height="34.333333333333343"/>
-                                        <subviews>
-                                            <button opaque="NO" contentMode="scaleToFill" enabled="NO" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="9Bv-La-GGd">
-                                                <rect key="frame" x="0.0" y="0.0" width="154" height="34.333333333333336"/>
-                                                <state key="normal" title="Button"/>
-                                                <buttonConfiguration key="configuration" style="filled" title="Show hidden POI"/>
-                                                <connections>
-                                                    <action selector="showHiddenPOI" destination="3S0-Vr-XtB" eventType="touchUpInside" id="KzB-FA-6Kl"/>
-                                                </connections>
-                                            </button>
-                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="vy3-fr-L4t">
-                                                <rect key="frame" x="158" y="0.0" width="154" height="34.333333333333336"/>
-                                                <state key="normal" title="Button"/>
-                                                <buttonConfiguration key="configuration" style="tinted" title="Hide random POI"/>
-                                                <connections>
-                                                    <action selector="hideRandomPOI" destination="3S0-Vr-XtB" eventType="touchUpInside" id="Ge2-8N-DIf"/>
-                                                </connections>
-                                            </button>
-                                        </subviews>
-                                    </stackView>
-                                    <stackView opaque="NO" contentMode="scaleToFill" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="VGS-Js-R9U">
-                                        <rect key="frame" x="0.0" y="72.666666666666629" width="312" height="34.333333333333343"/>
-                                        <subviews>
-                                            <button opaque="NO" contentMode="scaleToFill" enabled="NO" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Fy2-Pw-56X">
-                                                <rect key="frame" x="0.0" y="0.0" width="154" height="34.333333333333336"/>
-                                                <state key="normal" title="Button"/>
-                                                <buttonConfiguration key="configuration" style="filled" title="Show all POIs"/>
-                                                <connections>
-                                                    <action selector="showAllPOIs" destination="3S0-Vr-XtB" eventType="touchUpInside" id="tcT-WM-fGJ"/>
-                                                </connections>
-                                            </button>
-                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="foH-2j-5JC">
-                                                <rect key="frame" x="158" y="0.0" width="154" height="34.333333333333336"/>
-                                                <state key="normal" title="Button"/>
-                                                <buttonConfiguration key="configuration" style="tinted" title="Hide all POIs"/>
-                                                <connections>
-                                                    <action selector="hideAllPOIs" destination="3S0-Vr-XtB" eventType="touchUpInside" id="NJf-fp-Dyg"/>
-                                                </connections>
-                                            </button>
-                                        </subviews>
-                                    </stackView>
-                                </subviews>
-                            </stackView>
-                            <label hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Navigation info will be here" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="cfI-hD-86U">
-                                <rect key="frame" x="103.00000000000001" y="98.333333333333329" width="184.33333333333337" height="18"/>
-                                <color key="backgroundColor" red="0.0" green="0.0" blue="0.0" alpha="0.59991629459999996" colorSpace="custom" customColorSpace="sRGB"/>
-                                <constraints>
-                                    <constraint firstAttribute="height" relation="lessThanOrEqual" constant="200" id="0K8-XS-BrM"/>
-                                </constraints>
-                                <fontDescription key="fontDescription" type="system" pointSize="15"/>
-                                <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                <nil key="highlightedColor"/>
-                            </label>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="liI-SY-mON">
-                                <rect key="frame" x="16" y="62.333333333333329" width="148.66666666666666" height="34.333333333333329"/>
-                                <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
-                                <state key="normal" title="Disable selection"/>
-                                <buttonConfiguration key="configuration" style="tinted" title="Selection: single"/>
-                                <connections>
-                                    <action selector="toggleSelection" destination="3S0-Vr-XtB" eventType="touchUpInside" id="Kbw-Rx-cV7"/>
-                                </connections>
-                            </button>
-                            <stackView opaque="NO" contentMode="scaleToFill" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="eX7-Ig-0w9" userLabel="POIs Stack View">
-                                <rect key="frame" x="64" y="124.33333333333333" width="262" height="34.333333333333329"/>
-                                <subviews>
-                                    <button opaque="NO" contentMode="scaleToFill" enabled="NO" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="fSY-Be-4t6" userLabel="Pois distance">
-                                        <rect key="frame" x="0.0" y="0.0" width="129" height="34.333333333333336"/>
-                                        <state key="normal" title="Button"/>
-                                        <buttonConfiguration key="configuration" style="filled" title="POIs distance"/>
-                                        <connections>
-                                            <segue destination="gzk-cD-ZOk" kind="presentation" id="o0J-JP-At4"/>
-                                        </connections>
-                                    </button>
-                                    <button opaque="NO" contentMode="scaleToFill" enabled="NO" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="cax-fM-df9">
-                                        <rect key="frame" x="133" y="0.0" width="129" height="34.333333333333336"/>
-                                        <state key="normal" title="Button"/>
-                                        <buttonConfiguration key="configuration" style="tinted" title="POIs time"/>
-                                        <connections>
-                                            <segue destination="gzk-cD-ZOk" kind="presentation" id="qcS-M8-0Dd"/>
-                                        </connections>
-                                    </button>
-                                </subviews>
-                            </stackView>
-                            <stackView opaque="NO" contentMode="scaleToFill" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="H80-uy-6Ib">
-                                <rect key="frame" x="196" y="62.333333333333343" width="178" height="28"/>
-                                <subviews>
-                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="User selection" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="8LL-Ki-456">
-                                        <rect key="frame" x="0.0" y="0.0" width="109" height="28"/>
-                                        <fontDescription key="fontDescription" type="system" pointSize="17"/>
-                                        <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                        <nil key="highlightedColor"/>
-                                    </label>
-                                    <switch opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" contentHorizontalAlignment="center" contentVerticalAlignment="center" on="YES" translatesAutoresizingMaskIntoConstraints="NO" id="3Zi-qy-F7G">
-                                        <rect key="frame" x="117" y="0.0" width="63" height="28"/>
-                                        <connections>
-                                            <action selector="userSelectionSwitchToggle" destination="3S0-Vr-XtB" eventType="valueChanged" id="mV8-fE-oA9"/>
-                                        </connections>
-                                    </switch>
-                                </subviews>
-                            </stackView>
-                        </subviews>
                         <viewLayoutGuide key="safeArea" id="d3b-ax-gvx"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
-                        <constraints>
-                            <constraint firstItem="liI-SY-mON" firstAttribute="top" secondItem="d3b-ax-gvx" secondAttribute="top" constant="8" id="nBj-Z3-3ij"/>
-                            <constraint firstItem="d3b-ax-gvx" firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="qSE-4D-Cgk" secondAttribute="trailing" constant="8" id="0LW-Ps-D2B"/>
-                            <constraint firstItem="cfI-hD-86U" firstAttribute="centerX" secondItem="ygm-k9-QXt" secondAttribute="centerX" id="30Z-Py-Q9v"/>
-                            <constraint firstItem="d3b-ax-gvx" firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="cfI-hD-86U" secondAttribute="trailing" constant="8" id="BgA-q5-DqP"/>
-                            <constraint firstItem="cfI-hD-86U" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="d3b-ax-gvx" secondAttribute="leading" constant="8" id="Eq2-yh-Up8"/>
-                            <constraint firstItem="d3b-ax-gvx" firstAttribute="trailing" secondItem="H80-uy-6Ib" secondAttribute="trailing" constant="16" id="Gyl-vU-NfT"/>
-                            <constraint firstItem="qSE-4D-Cgk" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="d3b-ax-gvx" secondAttribute="leading" constant="8" id="Wwz-Sf-aKU"/>
-                            <constraint firstItem="H80-uy-6Ib" firstAttribute="top" secondItem="liI-SY-mON" secondAttribute="top" id="cUv-xI-SR8"/>
-                            <constraint firstItem="qSE-4D-Cgk" firstAttribute="centerX" secondItem="d3b-ax-gvx" secondAttribute="centerX" id="f7q-xp-Aum"/>
-                            <constraint firstItem="eX7-Ig-0w9" firstAttribute="centerX" secondItem="ygm-k9-QXt" secondAttribute="centerX" id="gE6-40-DXB"/>
-                            <constraint firstItem="eX7-Ig-0w9" firstAttribute="top" secondItem="cfI-hD-86U" secondAttribute="bottom" constant="8" id="jIr-Gg-dni"/>
-                            <constraint firstItem="cfI-hD-86U" firstAttribute="top" secondItem="H80-uy-6Ib" secondAttribute="bottom" constant="8" symbolic="YES" id="qbq-bj-Kiu"/>
-                            <constraint firstItem="liI-SY-mON" firstAttribute="leading" secondItem="d3b-ax-gvx" secondAttribute="leading" constant="16" id="r9G-EN-Uod"/>
-                            <constraint firstItem="d3b-ax-gvx" firstAttribute="bottom" secondItem="qSE-4D-Cgk" secondAttribute="bottom" constant="8" id="w6N-5j-aUE"/>
-                        </constraints>
                     </view>
                     <navigationItem key="navigationItem" id="vjR-zi-AQu"/>
-                    <connections>
-                        <outlet property="applyFilterButton" destination="R2g-xX-YbX" id="eqp-9H-XSU"/>
-                        <outlet property="hideAllPOIsButton" destination="foH-2j-5JC" id="FWM-cT-XaZ"/>
-                        <outlet property="hideRandomPOIButton" destination="vy3-fr-L4t" id="Jb9-qE-oCZ"/>
-                        <outlet property="navigationInfoLabel" destination="cfI-hD-86U" id="n9X-OY-avJ"/>
-                        <outlet property="poisByDistanceButton" destination="fSY-Be-4t6" id="xAd-Td-fbl"/>
-                        <outlet property="poisByTimeButton" destination="cax-fM-df9" id="vYF-eN-Ccx"/>
-                        <outlet property="removeFiltersButton" destination="oVB-gb-ZbE" id="6z8-Yb-21D"/>
-                        <outlet property="showAllPOIsButton" destination="Fy2-Pw-56X" id="wf5-yx-xND"/>
-                        <outlet property="showHiddenPOIButton" destination="9Bv-La-GGd" id="oll-Sz-9cL"/>
-                        <outlet property="toggleSelectionButton" destination="liI-SY-mON" id="0Be-7Y-cdo"/>
-                        <outlet property="userSelectionSwitch" destination="3Zi-qy-F7G" id="nLT-4v-vKK"/>
-                    </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="BhR-C8-j8m" sceneMemberID="firstResponder"/>
             </objects>
@@ -395,7 +239,7 @@
                                                     <nil key="textColor"/>
                                                     <nil key="highlightedColor"/>
                                                 </label>
-                                                <label opaque="NO" multipleTouchEnabled="YES" contentMode="left" insetsLayoutMarginsFromSafeArea="NO" text="Filters POIs by tag, hides and shows them, selects them, and lists them by distance or travel time" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="xya-C7-X8Y">
+                                                <label opaque="NO" multipleTouchEnabled="YES" contentMode="left" insetsLayoutMarginsFromSafeArea="NO" text="Selects, highlights, hides and filters POIs, one by one or as a searched list, and sorts them by distance or travel time" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="xya-C7-X8Y">
                                                     <rect key="frame" x="16" y="31.333333333333329" width="342.33333333333331" height="18"/>
                                                     <autoresizingMask key="autoresizingMask"/>
                                                     <fontDescription key="fontDescription" type="system" pointSize="15"/>
@@ -702,47 +546,6 @@
             </objects>
             <point key="canvasLocation" x="1091" y="855"/>
         </scene>
-        <!--Is List View Controller-->
-        <scene sceneID="xWC-lk-0oQ">
-            <objects>
-                <tableViewController storyboardIdentifier="poisTVC" id="gzk-cD-ZOk" customClass="POIsListViewController" customModule="Map" customModuleProvider="target" sceneMemberID="viewController">
-                    <tableView key="view" clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" id="zUo-lv-iey">
-                        <rect key="frame" x="0.0" y="0.0" width="390" height="787"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
-                        <prototypes>
-                            <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" reuseIdentifier="Cell" textLabel="IJb-DG-5iK" detailTextLabel="01V-yJ-HyT" style="IBUITableViewCellStyleSubtitle" id="Gyk-RS-fdC">
-                                <rect key="frame" x="0.0" y="50" width="390" height="59"/>
-                                <autoresizingMask key="autoresizingMask"/>
-                                <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="Gyk-RS-fdC" id="M2a-nn-opw">
-                                    <rect key="frame" x="0.0" y="0.0" width="390" height="59"/>
-                                    <autoresizingMask key="autoresizingMask"/>
-                                    <subviews>
-                                        <label opaque="NO" multipleTouchEnabled="YES" contentMode="left" insetsLayoutMarginsFromSafeArea="NO" text="Point of interest name" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="IJb-DG-5iK">
-                                            <rect key="frame" x="16" y="7.9999999999999982" width="166.66666666666666" height="20.333333333333332"/>
-                                            <autoresizingMask key="autoresizingMask"/>
-                                            <fontDescription key="fontDescription" type="system" pointSize="17"/>
-                                            <nil key="textColor"/>
-                                            <nil key="highlightedColor"/>
-                                        </label>
-                                        <label opaque="NO" multipleTouchEnabled="YES" contentMode="left" insetsLayoutMarginsFromSafeArea="NO" text="Here will appear POI's content" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" id="01V-yJ-HyT">
-                                            <rect key="frame" x="16" y="31.333333333333329" width="207.33333333333334" height="18"/>
-                                            <autoresizingMask key="autoresizingMask"/>
-                                            <fontDescription key="fontDescription" type="system" pointSize="15"/>
-                                            <color key="textColor" systemColor="secondaryLabelColor"/>
-                                            <nil key="highlightedColor"/>
-                                        </label>
-                                    </subviews>
-                                </tableViewCellContentView>
-                            </tableViewCell>
-                        </prototypes>
-                        <sections/>
-                    </tableView>
-                </tableViewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="ytp-pO-Boa" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="1788" y="193"/>
-        </scene>
         <!--Custom Credits View Controller-->
         <scene sceneID="HTx-Tv-Fos">
             <objects>
@@ -760,9 +563,6 @@
             <point key="canvasLocation" x="263" y="979"/>
         </scene>
     </scenes>
-    <inferredMetricsTieBreakers>
-        <segue reference="o0J-JP-At4"/>
-    </inferredMetricsTieBreakers>
     <resources>
         <systemColor name="secondaryLabelColor">
             <color red="0.23529411759999999" green="0.23529411759999999" blue="0.26274509800000001" alpha="0.59999999999999998" colorSpace="custom" customColorSpace="sRGB"/>

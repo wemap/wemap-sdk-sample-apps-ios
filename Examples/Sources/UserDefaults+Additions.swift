@@ -18,15 +18,20 @@ extension UserDefaults {
         standard.value(forKey: key.rawValue)
     }
     
+    /**
+     The number in the Settings screen's field for `key`, or `defaultValue` when the field was never edited, is empty
+     or holds no valid number.
+     */
     static func double(forKey key: PreferencesKey, defaultValue: Double) -> Double {
-        UserDefaults.value(forKey: key) != nil ? standard.double(forKey: key.rawValue) : defaultValue
+        // Not `double(forKey:)`, which reads an empty or invalid text as 0
+        guard let value = standard.string(forKey: key.rawValue).flatMap(Double.init), value.isFinite else {
+            return defaultValue
+        }
+        return value
     }
     
-    static func float(forKey key: PreferencesKey, defaultValue: Float) -> Float {
-        UserDefaults.value(forKey: key) != nil ? standard.float(forKey: key.rawValue) : defaultValue
-    }
-    
+    /** The same as `double(forKey:defaultValue:)`, for a whole number. */
     static func int(forKey key: PreferencesKey, defaultValue: Int) -> Int {
-        UserDefaults.value(forKey: key) != nil ? standard.integer(forKey: key.rawValue) : defaultValue
+        standard.string(forKey: key.rawValue).flatMap { Int($0) } ?? defaultValue
     }
 }

@@ -19,21 +19,25 @@ final class VPSLSViewController: GeoARViewController {
     @IBOutlet var startNavigationButton: UIButton!
     @IBOutlet var stopNavigationButton: UIButton!
     
-    private var vpsLocationSource: VPSARKitLocationSource {
-        locationManager.locationSource as! VPSARKitLocationSource // swiftlint:disable:this force_cast
+    /** `nil` once another screen has set its own source: the session, and its source, are shared between screens. */
+    private var vpsLocationSource: VPSARKitLocationSource? {
+        locationManager.locationSource as? VPSARKitLocationSource
     }
     
     private weak var currentVPSToast: UIView?
 
+    private var isStartingNavigation = false
     private var observationTasks: [Task<Void, Never>] = []
 
     override func geoARLoaded() {
+        let vpsLocationSource: VPSARKitLocationSource
         do {
-            locationManager.locationSource = try VPSARKitLocationSource(session: arView.session)
+            vpsLocationSource = try VPSARKitLocationSource(session: arView.session)
         } catch {
             print("Failed to create VPS location source: \(error)")
             return
         }
+        locationManager.locationSource = vpsLocationSource
         handleStateChange(vpsLocationSource.state)
 
         let selectionUpdates = arView.pointOfInterestManager.selectionUpdates
@@ -43,20 +47,17 @@ final class VPSLSViewController: GeoARViewController {
         let locationErrors = arView.locationManager.errors
         observationTasks = [
             Task { [weak self] in
-                for await update in selectionUpdates {
+                for await _ in selectionUpdates {
                     guard let self else {
                         return
                     }
-                    startNavigationButton.isEnabled = !update.allSelected.isEmpty
+                    updateNavigationButtons()
                 }
             },
             Task { [weak self] in
-                for await event in navigationEvents {
+                for await _ in navigationEvents {
                     guard let self else {
                         return
-                    }
-                    guard case .stopped = event else {
-                        continue
                     }
                     updateNavigationButtons()
                 }
@@ -96,17 +97,18 @@ final class VPSLSViewController: GeoARViewController {
             return print("Failed to start navigation because selected POI is nil")
         }
         
-        startNavigationButton.isEnabled = false
+        isStartingNavigation = true
+        updateNavigationButtons()
 
         Task {
             do {
                 let navigation = try await navigationManager.startNavigation(destination: selectedPOI.coordinate)
                 print("navigation started - \(navigation)")
-                stopNavigationButton.isEnabled = true
             } catch {
-                print("failed to start navigation with error - \(error)")
-                startNavigationButton.isEnabled = true
+                ToastHelper.showToast(message: "Failed to start navigation with error - \(error)", onView: view)
             }
+            isStartingNavigation = false
+            updateNavigationButtons()
         }
     }
     
@@ -127,32 +129,47 @@ final class VPSLSViewController: GeoARViewController {
     }
     
     @IBAction func startScanning() {
-        vpsLocationSource.startScan()
+        vpsLocationSource?.startScan()
     }
     
     @IBAction func stopScanning() {
-        vpsLocationSource.stopScan()
+        vpsLocationSource?.stopScan()
     }
     
     private func handleStateChange(_ state: VPSARKitLocationSource.State) {
         print("state - \(state)")
 
+        updateScanningButtons()
+        updateNavigationButtons()
+
         switch state {
         case .notPositioning:
             print("scan required")
-            startScanningButton.isEnabled = true
             currentVPSToast?.removeFromSuperview()
         case let .degradedPositioning(reason):
             showVPSToast(message: "Tracking is limited due to - \(reason)")
         default: // .accuratePositioning
-            startNavigationButton.isEnabled = true
             currentVPSToast?.removeFromSuperview()
         }
     }
     
+    /** Start needs a selected POI, a position, and no navigation that runs or is being started. */
     private func updateNavigationButtons() {
-        startNavigationButton.isEnabled = pointOfInterestManager.getSelectedPOI() != nil && !navigationManager.hasActiveNavigation
-        stopNavigationButton.isEnabled = navigationManager.hasActiveNavigation
+        let hasActiveNavigation = navigationManager.hasActiveNavigation
+        let hasPosition = vpsLocationSource.map { !$0.state.isLost && !$0.scanStatus.isStarted } ?? false
+        startNavigationButton.isEnabled = pointOfInterestManager.getSelectedPOI() != nil && hasPosition
+            && !hasActiveNavigation && !isStartingNavigation
+        stopNavigationButton.isEnabled = hasActiveNavigation
+    }
+
+    /** Start needs a position that is not accurate yet, and no scan running. */
+    private func updateScanningButtons() {
+        guard let vpsLocationSource else {
+            return
+        }
+        let isScanning = vpsLocationSource.scanStatus.isStarted
+        startScanningButton.isEnabled = !isScanning && !vpsLocationSource.state.isAccurate
+        stopScanningButton.isEnabled = isScanning
     }
 }
 
@@ -162,16 +179,7 @@ extension VPSLSViewController {
 
         print("scan status - \(status)")
 
-        switch status {
-        case .started:
-            startScanningButton.isEnabled = false
-            stopScanningButton.isEnabled = true
-        case .stopped:
-            startScanningButton.isEnabled = true
-            stopScanningButton.isEnabled = false
-        @unknown default:
-            fatalError()
-        }
+        updateScanningButtons()
         updateNavigationButtons()
     }
 

@@ -12,6 +12,60 @@ no link.
 
 ---
 
+## [2026.12.1](https://github.com/wemap/wemap-sdk-sample-apps-ios/releases/tag/2026.12.1)
+
+### Changed
+
+* Sample(Map): the points of interest screen is a searchable list in a sheet over the map that selects, highlights, hides and
+  filters POIs by one of the map's own tags, with a chip per state to reset it
+* Sample(Map): the offline map's download button shows the percentage downloaded
+* Sample(Map): several offline maps are kept side by side, and the one loaded offline is the map id typed in the
+  field. An offline map downloaded by an earlier version has to be downloaded again, and its file is deleted at the
+  next download
+
+### Fixed
+
+* Sample(Map): on the points of interest screen, selecting a POI from the list open in full brings the list down
+  to its half so the map shows the POI, with the keyboard put away, a selection the SDK refuses is said, and
+  "Fit" with no POI highlighted leaves the list where it is
+* Sample(Map): checking for an offline map's updates and downloading it use the map id typed in the field, not the
+  first one used since the app started
+* Sample(Map): the Prod/Dev switch selects the backend of sessions and itineraries too, not only of offline map
+  downloads. Dev starts with an empty map id, as the sample's own map is on Prod only
+* Sample(Map): the offline map's button offers to check for updates right after a download
+* Sample(Map): an offline map's update is offered only for the map id it was found for
+* Sample(Map): an offline map's update that cannot be saved leaves the stored map as it was
+* Sample(Map): an offline map whose file is missing or fails to load can be downloaded again
+* Sample(Map): Load map stays disabled while a map loads, and offline until the map typed in the field is downloaded
+* Sample(Map, Map+Positioning): a map opens with the location source selected when Load map was tapped, not one
+  picked while it was loading
+* Sample(Map+Positioning, Positioning, Positioning+AR): Load map asks for a valid map id when the field has none,
+  instead of crashing the app, and says why a map failed to load
+* Sample(All): a setting left empty or with an invalid number uses its default value instead of 0
+* Sample(Map): a simulator deviation range that is negative uses the default too, instead of crashing the app when a
+  map opens with the simulator
+* Sample(Map, Map+Positioning): starting a navigation from the user's position to an outdoor point no longer crashes
+  the app
+* Sample(Map, Map+Positioning): Start navigation is enabled again after a navigation that arrives at once, and stays
+  disabled while one starts, so a second start no longer disables Stop for the navigation that runs
+* Sample(Map, Map+Positioning, Positioning+AR): a navigation stopped while it starts no longer leaves the simulator
+  walking its route
+* Sample(Map+Positioning): a navigation that fails to start from the user's position can be started again
+* Sample(Map+Positioning): unselecting a POI while its itinerary is computed no longer crashes the app, and selecting
+  another one no longer shows the first one's itinerary for it
+* Sample(Map+Positioning): tapping the itinerary button twice no longer draws two itineraries
+* Sample(Map+Positioning): on the VPS screen, an itinerary asked before the user is localized is drawn once the
+  scan finds the position, instead of crashing the app after 20 seconds
+* Sample(Positioning+AR): a navigation that fails to start says why
+* Sample(Positioning+AR): Start navigation is enabled only with a POI selected and no navigation running or starting;
+  on the VPS screen, only with a VPS position too
+* Sample(Positioning+AR): Start scanning stays disabled while a scan is running
+
+### Dependencies
+
+* [WemapSDKs 1.1.0](https://github.com/wemap/wemap-sdk-ios-distribution/releases/tag/1.1.0), from 1.0.0
+* [Map widgets 0.4.0](https://github.com/wemap/wemap-sdk-ios-widgets-distribution/releases/tag/0.4.0), from 0.3.0
+
 ## [2026.12.0](https://github.com/wemap/wemap-sdk-sample-apps-ios/releases/tag/2026.12.0)
 
 ### Changed

@@ -33,7 +33,8 @@ final class InitialViewController: UIViewController {
     
     private func loadMap() {
         guard let text = mapIDTextField.text, let id = Int(text) else {
-            fatalError("Failed to get int ID from - \(String(describing: mapIDTextField.text))")
+            ToastHelper.showToast(message: "Enter a valid map id", onView: view)
+            return
         }
 
         loadMapButton.isEnabled = false
@@ -45,7 +46,7 @@ final class InitialViewController: UIViewController {
             } catch is CancellationError {
                 return
             } catch {
-                print("Failed to get map data with error - \(error)")
+                ToastHelper.showToast(message: "Failed to load map with error - \(error)", onView: view)
             }
         }
     }

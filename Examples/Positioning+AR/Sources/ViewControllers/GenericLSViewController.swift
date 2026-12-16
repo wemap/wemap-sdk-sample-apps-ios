@@ -31,6 +31,7 @@ final class GenericLSViewController: GeoARViewController {
 
     private var direction: CLLocationDirection = -90
     private var toast: UIView?
+    private var isStartingNavigation = false
     private var observationTasks: [Task<Void, Never>] = []
 
     override func geoARLoaded() {
@@ -87,17 +88,21 @@ final class GenericLSViewController: GeoARViewController {
             return
         }
         
-        startNavigationButton.isEnabled = false
+        isStartingNavigation = true
+        updateNavButtons()
 
         Task {
             do {
                 let navigation = try await navigationManager.startNavigation(destination: selectedPOI.coordinate)
-                simulator?.setItinerary(navigation.itinerary)
-                updateNavButtons()
+                // It can have stopped already, by the Stop button or at the destination, and that reset the simulator
+                if navigationManager.hasActiveNavigation {
+                    simulator?.setItinerary(navigation.itinerary)
+                }
             } catch {
                 ToastHelper.showToast(message: "Failed to start navigation with error - \(error)", onView: view)
-                updateNavButtons()
             }
+            isStartingNavigation = false
+            updateNavButtons()
         }
     }
     
@@ -192,9 +197,10 @@ final class GenericLSViewController: GeoARViewController {
         )
     }
 
+    /** Start needs a selected POI, and no navigation that runs or is being started. */
     private func updateNavButtons() {
         let hasActiveNavigation = navigationManager.hasActiveNavigation
-        startNavigationButton.isEnabled = selectedPOI != nil && !hasActiveNavigation
+        startNavigationButton.isEnabled = selectedPOI != nil && !hasActiveNavigation && !isStartingNavigation
         stopNavigationButton.isEnabled = hasActiveNavigation
     }
 }
